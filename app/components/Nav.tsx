@@ -4,6 +4,7 @@ import { NavLink, useLocation } from "react-router";
 import HomeGraphic from "~/assets/graphics/home.svg?react";
 import AboutGraphic from "~/assets/graphics/about.svg?react";
 import ProjectsGraphic from "~/assets/graphics/projects.svg?react";
+import Back from "./Back";
 
 type NavItem = {
   title: string;
@@ -15,6 +16,13 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   {
+    title: "Projects",
+    to: "/projects",
+    Graphic: ProjectsGraphic,
+    parentClassName: "pl-2 pt-1 pr-1 pb-1",
+    graphicClassName: "*:fill-accent",
+  },
+  {
     title: "Home",
     to: "/",
     Graphic: HomeGraphic,
@@ -25,13 +33,6 @@ const navItems: NavItem[] = [
     title: "About",
     to: "/about",
     Graphic: AboutGraphic,
-    parentClassName: "pl-2 pt-1 pr-1 pb-1",
-    graphicClassName: "*:fill-accent",
-  },
-  {
-    title: "Projects",
-    to: "/projects",
-    Graphic: ProjectsGraphic,
     parentClassName: "pl-2 pt-1 pr-1 pb-1",
     graphicClassName: "*:fill-accent",
   },
@@ -49,17 +50,18 @@ function NavItem({ item, distance }: { item: NavItem; distance: number }) {
         opacity: 0.8,
       }}
       animate={{
-        filter: `blur(${distance}px)`,
-        opacity: distance === 0 ? 1 : 0.8,
+        filter: `blur(${distance ? 1 : 0}px)`,
+        opacity: distance ? 0.8 : 1,
       }}
-      transition={{ duration: 0.4 }}
+      transition={{ duration: 0 }}
     >
       <div>
         <NavLink
           to={item.to}
+          aria-label={item.title}
           className={`block w-fit *:w-full *:transition *:fill-accent *:overflow-visible h-fit ${item.parentClassName}`}
         >
-          <div className={`w-full ${item.graphicClassName}`}>
+          <div className={`w-full ${item.graphicClassName}`} aria-hidden="true">
             <Graphic />
           </div>
         </NavLink>
@@ -76,8 +78,16 @@ export default function Nav() {
       : location.pathname.startsWith(e.to),
   );
 
+  // Show a back link when the current path is a child of any non-root nav item
+  // (e.g. "/projects/foo"), but not on the nav item roots themselves. The back
+  // link points at the parent path (the segment above the current one).
+  const showBack = navItems.some(
+    (e) => e.to !== "/" && location.pathname.startsWith(`${e.to}/`),
+  );
+  const parentPath = location.pathname.replace(/\/[^/]+\/?$/, "") || "/";
+
   return (
-    <div className="w-96 flex">
+    <nav aria-label="Primary" className="w-96 flex relative">
       {navItems.map((item, index) => (
         <NavItem
           key={item.to}
@@ -85,6 +95,11 @@ export default function Nav() {
           distance={Math.abs(activeIndex - index)}
         />
       ))}
-    </div>
+      {showBack && (
+        <div className="absolute top-0 left-[224px] text-sm">
+          <Back to={parentPath} />
+        </div>
+      )}
+    </nav>
   );
 }

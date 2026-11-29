@@ -1,16 +1,13 @@
 import { Link } from "react-router";
 
-export default function Back({ color }: { color?: string }) {
+// Labelled link up one level, e.g. from a project page back to /projects.
+export default function Back({ to }: { to: string }) {
   return (
     <Link
-      // TODO
-      to={"/projects"}
-      relative="path"
-      viewTransition
-      className="cursor-pointer transition text-sm font-medium py-1 px-2"
-      style={{ color: color }}
+      to={to}
+      className="cursor-pointer transition text-sm font-medium py-1 px-2 text-accent"
     >
-      (Back)
+      Back
     </Link>
   );
 }

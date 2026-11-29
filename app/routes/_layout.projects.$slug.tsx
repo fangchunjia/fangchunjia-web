@@ -1,104 +1,76 @@
 import { useLoaderData, data } from "react-router";
 import { useEffect } from "react";
 import type { Route } from "./+types/_layout.projects.$slug";
-import { client } from "~/lib/sanity";
+import { client, coverImageUrl } from "~/lib/sanity";
+import { rootOrigin, seoMeta } from "~/lib/seo";
 import { enrichCover } from "~/lib/mux";
-import groq from "groq";
+import { projectDetailQuery } from "~/lib/queries";
 import MediaGrid from "~/components/MediaGrid";
 import { PortableText } from "@portabletext/react";
-import { $activeProject, $coverPlayed } from "~/stores/ui";
-import { motion } from "motion/react";
+import { distortComponents } from "~/components/portableTextDistort";
+import DistortedText from "~/components/DistortedText";
+import { $activeProject } from "~/stores/ui";
+import ReactLenis from "lenis/react";
 import { useStore } from "@nanostores/react";
-import type { Project } from "~/types/sanity.types";
+import type { CoverMedia } from "~/types/project";
 import applyAccentColor from "~/utils/applyAccentColor";
-import Back from "~/components/Back";
+import BackOverlay from "~/components/BackOverlay";
+import MediaRenderer from "~/components/MediaRenderer";
+import { getMediaAspectRatio } from "~/utils/getMediaAspectRatio";
 
-export function meta({}: Route.MetaArgs) {
-  return [
-    { title: "Chunjia Fang (Project)" },
-    { name: "description", content: "Chunjia Fang's Site" },
-  ];
+// Absolute social-card image from the cover: Sanity CDN URL for images, Mux
+// thumbnail for videos. Both are already absolute, so no origin needed.
+function coverOgImage(media?: CoverMedia | null): string | undefined {
+  if (media?.mediaType === "image" && media.image?.asset?._ref)
+    return coverImageUrl(media.image.asset._ref);
+  if (media?.mediaType === "video" && media.video?.asset?.playbackId)
+    return `https://image.mux.com/${media.video.asset.playbackId}/thumbnail.jpg`;
+  return undefined;
+}
+
+export function meta({ loaderData, matches, location }: Route.MetaArgs) {
+  const project = loaderData?.project;
+  return seoMeta({
+    title: project
+      ? `Chunjia Fang (${project.title})`
+      : "Chunjia Fang (Project)",
+    description: project?.subtitle || "A project by Chunjia Fang.",
+    origin: rootOrigin(matches),
+    path: location.pathname,
+    image: coverOgImage(project?.cover.media),
+    type: "article",
+  });
 }
 
 export async function loader({ params }: Route.LoaderArgs) {
-  const project = await client.fetch<Project>(
-    groq`
-    *[_type == "project" && slug.current == $slug][0] {
-      _id,
-      title,
-      subtitle,
-      year,
-      slug,
-      externalLink,
-      cover {
-        fullscreen,
-        mediaType,
-        video {
-          asset->{
-            playbackId,
-            assetId,
-            status,
-            "aspectRatio": data.aspect_ratio,
-            "duration": data.duration
-          }
-        },
-        image,
-      },
-      accentColor,
-      description,
-      labels[]-> { _id, title, slug },
-      grid[] {
-        _type,
-        _key,
-        gridColumnStart,
-        gridColumnSpan,
-        gridRowStart,
-        gridRowSpan,
-        _type == "imageGridBlock" => {
-          image,
-          caption,
-        },
-        _type == "videoGridBlock" => {
-          url,
-          caption
-        },
-        _type == "audioGridBlock" => {
-          url,
-          caption
-        },
-        _type == "richTextGridBlock" => {
-          content
-        }
-      }
-    }
-  `,
-    { slug: params.slug },
-  );
+  const project = await client.fetch(projectDetailQuery, {
+    // The route only matches with a slug.
+    slug: params.slug!,
+  });
 
   if (!project) {
     throw data("Project not found", { status: 404 });
   }
-  project.cover = await enrichCover(project.cover);
-  return { project };
+  const cover = await enrichCover(project.cover);
+  return { project: { ...project, cover } };
 }
 
 export default function ProjectDetail() {
   const { project } = useLoaderData<typeof loader>();
   const activeProject = useStore($activeProject);
-  const coverPlayed = useStore($coverPlayed);
 
   useEffect(() => {
     if (!activeProject) {
       $activeProject.set({
         _id: project._id,
-        labels: project.labels,
+        category: project.category,
         title: project.title,
         subtitle: project.subtitle,
         slug: project.slug,
         year: project.year,
-        cover: project.cover as any,
+        cover: project.cover,
         accentColor: project.accentColor,
-        lightDark: project.lightDark,
+        labels: project.labels,
       });
     }
     applyAccentColor(project.accentColor.hex as string);
@@ -108,70 +80,79 @@ export default function ProjectDetail() {
   }, []);
 
   return (
-    <article>
-      {/* Spacer — holds document flow and description overlay; Gallery cover shows through */}
-      <motion.div
-          className="w-full relative"
-          initial={{ height: "100dvh" }}
-          // animate={
-          //   coverPlayed
-          //     ? { height: "calc(100dvh - 32px)" }
-          //     : { height: "100dvh" }
-          // }
-          transition={{ duration: 0.8, delay: 0.4, ease: [0.72, 0, 0.24, 1] }}
-        >
-          <section className="grid grid-cols-3 absolute inset-0 p-4 gap-4">
-            <div className="col-span-1 col-start-2 flex flex-col justify-end gap-4 text-accent">
-              <motion.div
-                className="flex flex-col gap-2 p-2"
-                initial={{
-                  opacity: 0,
-                }}
-                animate={
-                  coverPlayed
-                    ? {
-                        opacity: 1,
-                        transition: {
-                          delay: 1,
-                          duration: 0.4,
-                        },
-                      }
-                    : { opacity: 0 }
-                }
-              >
-                <motion.div
-                  drag
-                  dragMomentum={false}
-                  className="flex flex-col gap-2"
-                >
-                  <div className="text-sm font-medium">
-                    {project.subtitle && (
-                      <div className="mb-2">{project.subtitle}</div>
-                    )}
-                    {project.description && (
-                      <div className="leading-[16px]">
-                        <PortableText value={project.description} />
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
-                {project.grid?.length && (
-                  <div className="text-xs font-medium">(scroll down)</div>
-                )}
-
-                <div className="fixed bottom-0 left-0">
-                  <Back />
-                </div>
-              </motion.div>
+    <>
+      <BackOverlay />
+      <ReactLenis
+        className="fixed w-[84vw] h-[calc(100dvh_-_var(--spacing-space-top))] right-0 bottom-0 z-overlay-content overflow-y-auto overscroll-contain [container-type:size]"
+        options={{ lerp: 0.1, duration: 1.5, syncTouch: true }}
+      >
+        <article className="p-8">
+          {/* Server-rendered document heading. Visually hidden — the project
+              title is shown via the floating overlay in the projects layout —
+              but present in SSR HTML for crawlers and assistive tech. */}
+          <h1 className="sr-only">{project.title}</h1>
+          <section className="flex">
+            <h2 className="sr-only">Cover</h2>
+            {/* Ratio-driven box bounded by both maxes: width fills, aspect-ratio
+                  derives height, and max-height re-shrinks width when it binds. */}
+            <div
+              className="max-h-[50cqh] max-w-[50cqw] m-auto"
+              style={{
+                aspectRatio: getMediaAspectRatio(project.cover.media),
+              }}
+            >
+              <MediaRenderer media={project.cover.media} fit="contain" />
             </div>
           </section>
-        </motion.div>
-        {/* Images section — follows cover in natural flow */}
-        {project.grid?.length && (
-          <section className="py-8 px-4 bg-fangchunjia-gray">
-            <MediaGrid grid={project.grid} />
+          <section className="grid grid-cols-12 gap-4 mt-8">
+            <h2 className="sr-only">Info</h2>
+            {/* Ratio-driven box bounded by both maxes: width fills, aspect-ratio
+                  derives height, and max-height re-shrinks width when it binds. */}
+            <div className="col-start-1 col-span-12 font-medium text-accent leading-4">
+              <div className="text-sm leading-5">
+                <div>
+                  <DistortedText as="span" preset="wavy">
+                    {project.year}
+                  </DistortedText>
+                </div>
+                {project.externalLink && (
+                  <div>
+                    <DistortedText as="span" preset="wavy">
+                      {project.externalLink}
+                    </DistortedText>
+                  </div>
+                )}
+                {project.subtitle && (
+                  <div>
+                    <DistortedText as="span" preset="wavy">
+                      {project.subtitle}
+                    </DistortedText>
+                  </div>
+                )}
+              </div>
+
+              {project.description && (
+                <div className="mt-4 text-md leading-5">
+                  <PortableText
+                    value={project.description}
+                    components={distortComponents({
+                      preset: "wavy",
+                      blocks: ["normal", "h1", "h2", "h3"],
+                    })}
+                  />
+                </div>
+              )}
+            </div>
           </section>
-        )}
-    </article>
+          {/* Images section — follows cover in natural flow */}
+          {project.grid?.length && (
+            <section className="mt-8">
+              <h2 className="sr-only">Gallery</h2>
+              <MediaGrid grid={project.grid} />
+            </section>
+          )}
+        </article>
+      </ReactLenis>
+    </>
   );
 }
