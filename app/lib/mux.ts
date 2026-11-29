@@ -1,5 +1,5 @@
 import { createBlurUp } from "@mux/blurup";
-import type { ProjectInfo } from "~/routes/_layout.projects._index";
+import type { ProjectCover } from "~/types/project";
 
 type BlurUp = { blurDataURL: string; aspectRatio: number };
 
@@ -31,7 +31,7 @@ export async function getBlurUp(playbackId: string): Promise<BlurUp | null> {
  * @description Normalize an aspect ratio into a CSS aspect-ratio value. Sanity stores it as "16:9"; blurup returns a number. Returns undefined when neither is available.
  */
 function toCssAspectRatio(
-  sanityRatio: string | undefined,
+  sanityRatio: string | null | undefined,
   blurRatio: number | undefined,
 ): string | undefined {
   if (sanityRatio) return sanityRatio.replace(":", " / ");
@@ -43,20 +43,20 @@ function toCssAspectRatio(
  * @description Augment a project cover with a blur `placeholder` and a CSS-ready `aspectRatio` so the player can reserve its box before the video loads.
  */
 export async function enrichCover(
-  cover: ProjectInfo["cover"],
-): Promise<ProjectInfo["cover"]> {
-  const playbackId = cover?.video?.asset?.playbackId;
-  if (cover?.mediaType !== "video" || !playbackId) return cover;
+  cover: ProjectCover,
+): Promise<ProjectCover> {
+  const media = cover?.media;
+  const playbackId = media?.video?.asset?.playbackId;
+  if (media?.mediaType !== "video" || !playbackId) return cover;
 
   const blur = await getBlurUp(playbackId);
-  // `aspectRatio` is a GROQ alias of `data.aspect_ratio`; it exists at runtime
-  // but isn't part of the generated MuxVideoAsset type, so read it via a cast.
-  const sanityRatio = (
-    cover.video?.asset as { aspectRatio?: string } | undefined
-  )?.aspectRatio;
+  const sanityRatio = media.video?.asset?.aspectRatio;
   return {
     ...cover,
-    placeholder: blur?.blurDataURL,
-    aspectRatio: toCssAspectRatio(sanityRatio, blur?.aspectRatio),
+    media: {
+      ...media,
+      placeholder: blur?.blurDataURL,
+      aspectRatio: toCssAspectRatio(sanityRatio, blur?.aspectRatio),
+    },
   };
 }

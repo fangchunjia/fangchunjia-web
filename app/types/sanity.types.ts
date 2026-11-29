@@ -20,7 +20,6 @@ export type RichTextGridBlock = {
   gridColumnStart: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
   gridColumnSpan: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
   gridRowStart?: number;
-  gridRowSpan?: number;
   body?: Array<{
     children?: Array<{
       marks?: Array<string>;
@@ -41,22 +40,12 @@ export type RichTextGridBlock = {
   }>;
 };
 
-export type AudioGridBlock = {
-  _type: "audioGridBlock";
+export type MediaGridBlock = {
+  _type: "mediaGridBlock";
   gridColumnStart: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
   gridColumnSpan: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
   gridRowStart?: number;
-  gridRowSpan?: number;
-  audioUrl?: string;
-};
-
-export type VideoGridBlock = {
-  _type: "videoGridBlock";
-  gridColumnStart: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
-  gridColumnSpan: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
-  gridRowStart?: number;
-  gridRowSpan?: number;
-  video?: MuxVideo;
+  media?: Media;
 };
 
 export type SanityImageAssetReference = {
@@ -66,12 +55,9 @@ export type SanityImageAssetReference = {
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
 };
 
-export type ImageGridBlock = {
-  _type: "imageGridBlock";
-  gridColumnStart: number;
-  gridColumnSpan: number;
-  gridRowStart?: number;
-  gridRowSpan?: number;
+export type Media = {
+  _type: "media";
+  mediaType: "image" | "video";
   image?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -80,6 +66,7 @@ export type ImageGridBlock = {
     _type: "image";
   };
   alt?: string;
+  video?: MuxVideo;
 };
 
 export type Label = {
@@ -96,6 +83,13 @@ export type Slug = {
   _type: "slug";
   current: string;
   source?: string;
+};
+
+export type CategoryReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "category";
 };
 
 export type LabelReference = {
@@ -116,6 +110,7 @@ export type Project = {
   subtitle?: string;
   year: number;
   slug: Slug;
+  category: CategoryReference;
   labels?: Array<
     {
       _key: string;
@@ -123,16 +118,7 @@ export type Project = {
   >;
   externalLink?: string;
   cover: {
-    fullscreen?: boolean;
-    mediaType: "image" | "video";
-    image?: {
-      asset?: SanityImageAssetReference;
-      media?: unknown;
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      _type: "image";
-    };
-    video?: MuxVideo;
+    media?: Media;
   };
   primaryColor?: Color;
   accentColor: Color;
@@ -158,29 +144,46 @@ export type Project = {
   grid?: Array<
     | ({
         _key: string;
-      } & ImageGridBlock)
-    | ({
-        _key: string;
-      } & VideoGridBlock)
-    | ({
-        _key: string;
-      } & AudioGridBlock)
+      } & MediaGridBlock)
     | ({
         _key: string;
       } & RichTextGridBlock)
   >;
 };
 
-export type MuxVideoAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "mux.videoAsset";
+export type Color = {
+  _type: "color";
+  hex?: string;
+  alpha?: number;
+  hsl?: HslaColor;
+  hsv?: HsvaColor;
+  rgb?: RgbaColor;
 };
 
-export type MuxVideo = {
-  _type: "mux.video";
-  asset?: MuxVideoAsset;
+export type Category = {
+  _id: string;
+  _type: "category";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  orderRank?: string;
+  title: string;
+  slug: Slug;
+};
+
+export type Profile = {
+  _id: string;
+  _type: "profile";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  photo: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
 };
 
 export type SanityImageCrop = {
@@ -197,30 +200,6 @@ export type SanityImageHotspot = {
   y: number;
   height: number;
   width: number;
-};
-
-export type Color = {
-  _type: "color";
-  hex?: string;
-  alpha?: number;
-  hsl?: HslaColor;
-  hsv?: HsvaColor;
-  rgb?: RgbaColor;
-};
-
-export type Profile = {
-  _id: string;
-  _type: "profile";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  photo: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
 };
 
 export type Settings = {
@@ -266,6 +245,34 @@ export type Cover = {
   _updatedAt: string;
   _rev: string;
   video?: MuxVideo;
+};
+
+export type MuxVideoAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "mux.videoAsset";
+};
+
+export type MuxVideo = {
+  _type: "mux.video";
+  asset?: MuxVideoAssetReference;
+};
+
+export type Home = {
+  _id: string;
+  _type: "home";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  cover: {
+    media?: Media;
+  };
+  grid?: Array<
+    {
+      _key: string;
+    } & MediaGridBlock
+  >;
 };
 
 export type MuxVideoAsset = {
@@ -482,23 +489,25 @@ export type Geopoint = {
 
 export type AllSanitySchemaTypes =
   | RichTextGridBlock
-  | AudioGridBlock
-  | VideoGridBlock
+  | MediaGridBlock
   | SanityImageAssetReference
-  | ImageGridBlock
+  | Media
   | Label
   | Slug
+  | CategoryReference
   | LabelReference
   | Project
-  | MuxVideoAssetReference
-  | MuxVideo
+  | Color
+  | Category
+  | Profile
   | SanityImageCrop
   | SanityImageHotspot
-  | Color
-  | Profile
   | Settings
   | About
   | Cover
+  | MuxVideoAssetReference
+  | MuxVideo
+  | Home
   | MuxVideoAsset
   | MuxAssetData
   | MuxStaticRenditions
@@ -516,3 +525,241 @@ export type AllSanitySchemaTypes =
   | SanityAssetSourceData
   | SanityImageAsset
   | Geopoint;
+
+// Source: app/lib/queries.ts
+// Variable: homeQuery
+// Query: *[_type == "home"][0] {    _id,    "profilePhoto": *[_type == "profile"][0].photo,    cover {        media {    mediaType,    video {      asset->{        playbackId,        assetId,        status,        "aspectRatio": data.aspect_ratio,        "duration": data.duration      }    },    image {      ...,      "aspectRatio": asset->metadata.dimensions.aspectRatio    },    alt  }    },    grid[_type == "mediaGridBlock"] {      _type,      _key,      gridColumnStart,      gridColumnSpan,      gridRowStart,        media {    mediaType,    video {      asset->{        playbackId,        assetId,        status,        "aspectRatio": data.aspect_ratio,        "duration": data.duration      }    },    image {      ...,      "aspectRatio": asset->metadata.dimensions.aspectRatio    },    alt  }    }  }
+export type HomeQueryResult = {
+  _id: string;
+  profilePhoto: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  cover: {
+    media: {
+      mediaType: "image" | "video";
+      video: {
+        asset: {
+          playbackId: string | null;
+          assetId: string | null;
+          status: string | null;
+          aspectRatio: string | null;
+          duration: number | null;
+        } | null;
+      } | null;
+      image: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+        aspectRatio: number | null;
+      } | null;
+      alt: string | null;
+    } | null;
+  };
+  grid: Array<{
+    _type: "mediaGridBlock";
+    _key: string;
+    gridColumnStart: 1 | 10 | 11 | 12 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+    gridColumnSpan: 1 | 10 | 11 | 12 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+    gridRowStart: number | null;
+    media: {
+      mediaType: "image" | "video";
+      video: {
+        asset: {
+          playbackId: string | null;
+          assetId: string | null;
+          status: string | null;
+          aspectRatio: string | null;
+          duration: number | null;
+        } | null;
+      } | null;
+      image: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+        aspectRatio: number | null;
+      } | null;
+      alt: string | null;
+    } | null;
+  }> | null;
+} | null;
+
+// Source: app/lib/queries.ts
+// Variable: projectsQuery
+// Query: *[_type == "project"] | order(category->orderRank asc, orderRank asc) {    _id,    title,    subtitle,    year,    slug,      category->{    _id,    title,    slug  },    cover {        media {    mediaType,    video {      asset->{        playbackId,        assetId,        status,        "aspectRatio": data.aspect_ratio,        "duration": data.duration      }    },    image {      ...,      "aspectRatio": asset->metadata.dimensions.aspectRatio    },    alt  }    },    accentColor,      labels[]-> { _id, title, slug }  }
+export type ProjectsQueryResult = Array<{
+  _id: string;
+  title: string;
+  subtitle: string | null;
+  year: number;
+  slug: Slug;
+  category: {
+    _id: string;
+    title: string;
+    slug: Slug;
+  };
+  cover: {
+    media: {
+      mediaType: "image" | "video";
+      video: {
+        asset: {
+          playbackId: string | null;
+          assetId: string | null;
+          status: string | null;
+          aspectRatio: string | null;
+          duration: number | null;
+        } | null;
+      } | null;
+      image: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+        aspectRatio: number | null;
+      } | null;
+      alt: string | null;
+    } | null;
+  };
+  accentColor: Color;
+  labels: Array<{
+    _id: string;
+    title: string;
+    slug: Slug;
+  }> | null;
+}>;
+
+// Source: app/lib/queries.ts
+// Variable: projectDetailQuery
+// Query: *[_type == "project" && slug.current == $slug][0] {    _id,    title,    subtitle,    year,    slug,    externalLink,      category->{    _id,    title,    slug  },    cover {        media {    mediaType,    video {      asset->{        playbackId,        assetId,        status,        "aspectRatio": data.aspect_ratio,        "duration": data.duration      }    },    image {      ...,      "aspectRatio": asset->metadata.dimensions.aspectRatio    },    alt  }    },    accentColor,    description,      labels[]-> { _id, title, slug },    grid[_type == "mediaGridBlock"] {      _type,      _key,      gridColumnStart,      gridColumnSpan,      gridRowStart,        media {    mediaType,    video {      asset->{        playbackId,        assetId,        status,        "aspectRatio": data.aspect_ratio,        "duration": data.duration      }    },    image {      ...,      "aspectRatio": asset->metadata.dimensions.aspectRatio    },    alt  }    }  }
+export type ProjectDetailQueryResult = {
+  _id: string;
+  title: string;
+  subtitle: string | null;
+  year: number;
+  slug: Slug;
+  externalLink: string | null;
+  category: {
+    _id: string;
+    title: string;
+    slug: Slug;
+  };
+  cover: {
+    media: {
+      mediaType: "image" | "video";
+      video: {
+        asset: {
+          playbackId: string | null;
+          assetId: string | null;
+          status: string | null;
+          aspectRatio: string | null;
+          duration: number | null;
+        } | null;
+      } | null;
+      image: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+        aspectRatio: number | null;
+      } | null;
+      alt: string | null;
+    } | null;
+  };
+  accentColor: Color;
+  description: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }> | null;
+  labels: Array<{
+    _id: string;
+    title: string;
+    slug: Slug;
+  }> | null;
+  grid: Array<{
+    _type: "mediaGridBlock";
+    _key: string;
+    gridColumnStart: 1 | 10 | 11 | 12 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+    gridColumnSpan: 1 | 10 | 11 | 12 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+    gridRowStart: number | null;
+    media: {
+      mediaType: "image" | "video";
+      video: {
+        asset: {
+          playbackId: string | null;
+          assetId: string | null;
+          status: string | null;
+          aspectRatio: string | null;
+          duration: number | null;
+        } | null;
+      } | null;
+      image: {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        _type: "image";
+        aspectRatio: number | null;
+      } | null;
+      alt: string | null;
+    } | null;
+  }> | null;
+} | null;
+
+// Source: app/lib/queries.ts
+// Variable: aboutQuery
+// Query: *[_type == "about"][0] {    _id,    body,  }
+export type AboutQueryResult = {
+  _id: string;
+  body: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }> | null;
+} | null;
+
+// Query TypeMap
+import "@sanity/client";
+declare module "@sanity/client" {
+  interface SanityQueries {
+    '\n  *[_type == "home"][0] {\n    _id,\n    "profilePhoto": *[_type == "profile"][0].photo,\n    cover {\n      \n  media {\n    mediaType,\n    video {\n      asset->{\n        playbackId,\n        assetId,\n        status,\n        "aspectRatio": data.aspect_ratio,\n        "duration": data.duration\n      }\n    },\n    image {\n      ...,\n      "aspectRatio": asset->metadata.dimensions.aspectRatio\n    },\n    alt\n  }\n\n    },\n    grid[_type == "mediaGridBlock"] {\n      _type,\n      _key,\n      gridColumnStart,\n      gridColumnSpan,\n      gridRowStart,\n      \n  media {\n    mediaType,\n    video {\n      asset->{\n        playbackId,\n        assetId,\n        status,\n        "aspectRatio": data.aspect_ratio,\n        "duration": data.duration\n      }\n    },\n    image {\n      ...,\n      "aspectRatio": asset->metadata.dimensions.aspectRatio\n    },\n    alt\n  }\n\n    }\n  }\n': HomeQueryResult;
+    '\n  *[_type == "project"] | order(category->orderRank asc, orderRank asc) {\n    _id,\n    title,\n    subtitle,\n    year,\n    slug,\n    \n  category->{\n    _id,\n    title,\n    slug\n  }\n,\n    cover {\n      \n  media {\n    mediaType,\n    video {\n      asset->{\n        playbackId,\n        assetId,\n        status,\n        "aspectRatio": data.aspect_ratio,\n        "duration": data.duration\n      }\n    },\n    image {\n      ...,\n      "aspectRatio": asset->metadata.dimensions.aspectRatio\n    },\n    alt\n  }\n\n    },\n    accentColor,\n    \n  labels[]-> { _id, title, slug }\n\n  }\n': ProjectsQueryResult;
+    '\n  *[_type == "project" && slug.current == $slug][0] {\n    _id,\n    title,\n    subtitle,\n    year,\n    slug,\n    externalLink,\n    \n  category->{\n    _id,\n    title,\n    slug\n  }\n,\n    cover {\n      \n  media {\n    mediaType,\n    video {\n      asset->{\n        playbackId,\n        assetId,\n        status,\n        "aspectRatio": data.aspect_ratio,\n        "duration": data.duration\n      }\n    },\n    image {\n      ...,\n      "aspectRatio": asset->metadata.dimensions.aspectRatio\n    },\n    alt\n  }\n\n    },\n    accentColor,\n    description,\n    \n  labels[]-> { _id, title, slug }\n,\n    grid[_type == "mediaGridBlock"] {\n      _type,\n      _key,\n      gridColumnStart,\n      gridColumnSpan,\n      gridRowStart,\n      \n  media {\n    mediaType,\n    video {\n      asset->{\n        playbackId,\n        assetId,\n        status,\n        "aspectRatio": data.aspect_ratio,\n        "duration": data.duration\n      }\n    },\n    image {\n      ...,\n      "aspectRatio": asset->metadata.dimensions.aspectRatio\n    },\n    alt\n  }\n\n    }\n  }\n': ProjectDetailQueryResult;
+    '\n  *[_type == "about"][0] {\n    _id,\n    body,\n  }\n': AboutQueryResult;
+  }
+}

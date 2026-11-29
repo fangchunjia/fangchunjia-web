@@ -1,26 +1,18 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
-import { $activePos, $activeProject, $hoveredProject } from "~/stores/ui";
-import { useStore } from "@nanostores/react";
-import type { ProjectInfo } from "~/routes/_layout.projects._index";
+import { $activeProject, $hoveredEl, $hoveredProject } from "~/stores/ui";
+import type { ProjectInfo } from "~/types/project";
 import applyAccentColor from "~/utils/applyAccentColor";
+import DistortedText from "./DistortedText";
 
 export default function ProjectList({ projects }: { projects: ProjectInfo[] }) {
   const committed = useRef<string | null>(null);
-  const hoveredProject = useStore($hoveredProject);
-
-  const projectListItemRefs = useRef<Map<string, HTMLElement>>(new Map());
   const DEFAULT_ACCENT_COLOR = "#000";
 
   const handleProjectClick = (p: ProjectInfo) => {
     $activeProject.set(p);
-    const el = projectListItemRefs.current.get(p.title);
-    if (el) {
-      const rect = el.getBoundingClientRect();
-      $activePos.set({ top: rect.top, left: rect.left });
-    }
-    committed.current = p.accentColor?.hex || DEFAULT_ACCENT_COLOR;
-    applyAccentColor(p.accentColor?.hex || DEFAULT_ACCENT_COLOR);
+    committed.current = p.accentColor.hex || DEFAULT_ACCENT_COLOR;
+    applyAccentColor(p.accentColor.hex || DEFAULT_ACCENT_COLOR);
   };
 
   useEffect(() => {
@@ -28,51 +20,49 @@ export default function ProjectList({ projects }: { projects: ProjectInfo[] }) {
   }, []);
 
   return (
-    <ul className="project-list relative">
+    <ul className="flex flex-col">
       {projects.map((p) => (
-        <li key={p.slug.current}>
-          <div
-            className="relative group w-fit"
-            onMouseEnter={() => {
-              $hoveredProject.set(p);
-              applyAccentColor(p.accentColor.hex || null);
-            }}
-            onMouseLeave={() => {
-              $hoveredProject.set(null);
-              applyAccentColor(committed.current);
-            }}
+        <li key={p.slug.current} className="w-fit">
+          <Link
+            to={`/projects/${p.slug.current}`}
+            className="text-accent"
+            onClick={() => handleProjectClick(p)}
           >
-            <Link
-              to={`/projects/${p.slug.current}`}
-              viewTransition
-              className="cursor-pointer h-full w-fit block relative z-10"
-              onClick={() => handleProjectClick(p)}
+            <div
+              onMouseMove={(e) => {
+                $hoveredProject.set(p);
+                $hoveredEl.set(e.currentTarget);
+                applyAccentColor(p.accentColor.hex || DEFAULT_ACCENT_COLOR);
+              }}
+              onMouseLeave={(e) => {
+                // When moving between adjacent items the next item's mouseenter
+                // can fire before this leave; guard so a stale leave doesn't
+                // clobber the hover that already took over.
+                if ($hoveredEl.get() !== e.currentTarget) return;
+                $hoveredProject.set(null);
+                $hoveredEl.set(null);
+                applyAccentColor(committed.current);
+              }}
             >
-              <div
-                ref={(el) => {
-                  if (el) projectListItemRefs.current.set(p.title, el);
-                }}
-                className="flex gap-2 font-medium mb-0 py-0 text-md"
-              >
-                <div
-                  className="w-fit opacity-60 group-hover:opacity-100 transition text-accent"
-                  style={{
-                    opacity:
-                      hoveredProject === null ||
-                      p.slug.current === hoveredProject?.slug?.current
-                        ? "1"
-                        : "0.6",
-                  }}
-                >
-                  <span className="block px-1 -ml-1 leading-[22px] ">
-                    {p.title}
-                  </span>
-                </div>
+              <div className="font-medium">
+                <ProjectListTitle title={p.title} />
               </div>
-            </Link>
-          </div>
+            </div>
+          </Link>
         </li>
       ))}
     </ul>
+  );
+}
+
+function ProjectListTitle({ title }: { title: string }) {
+  return (
+    <DistortedText
+      as="span"
+      preset="strong"
+      className="block text-lg leading-6"
+    >
+      {title}
+    </DistortedText>
   );
 }

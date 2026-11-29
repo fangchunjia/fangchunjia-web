@@ -1,27 +1,22 @@
 import { PortableText } from "@portabletext/react";
+import { distortComponents } from "~/components/portableTextDistort";
 import { client } from "~/lib/sanity";
-import groq from "groq";
+import { aboutQuery } from "~/lib/queries";
 import { data, useLoaderData } from "react-router";
-import type { About } from "../types/sanity.types";
-import PageEntrance from "~/components/PageEntrance";
 import type { Route } from "./+types/_layout.about";
+import { rootOrigin, seoMeta } from "~/lib/seo";
 
-export function meta({}: Route.MetaArgs) {
-  return [
-    { title: "Chunjia Fang (About)" },
-    { name: "description", content: "Chunjia Fang's Site" },
-  ];
+export function meta({ matches, location }: Route.MetaArgs) {
+  return seoMeta({
+    title: "Chunjia Fang (About)",
+    description: "About Chunjia Fang - background, practice, and contact.",
+    origin: rootOrigin(matches),
+    path: location.pathname,
+  });
 }
 
 export async function loader() {
-  const about = await client.fetch<About>(
-    groq`
-    *[_type == "about"][0] {
-      _id,
-      body,
-      }
-  `,
-  );
+  const about = await client.fetch(aboutQuery);
 
   if (!about) {
     throw data("About not found", { status: 404 });
@@ -32,12 +27,19 @@ export async function loader() {
 export default function About() {
   const { about } = useLoaderData<typeof loader>();
   return (
-    <PageEntrance className="p-4 pt-28 w-full">
-      <article className="w-138 pl-4">
+    <div className="pl-space-left pr-8 pt-space-top w-full">
+      <h1 className="sr-only">About</h1>
+      <article className="">
         <div className="[--tw-prose-body:#000000] prose prose-p:font-medium prose-p:leading-[20px] prose-p:m-0 prose-p:empty:h-[20px] prose-a:font-medium prose-a:no-underline prose-a:text-fangchunjia-pink">
-          <PortableText value={about.body} />
+          <PortableText
+            value={about.body}
+            components={distortComponents({
+              preset: "strong",
+              blocks: ["normal", "h1", "h2", "h3"],
+            })}
+          />
         </div>
       </article>
-    </PageEntrance>
+    </div>
   );
 }
