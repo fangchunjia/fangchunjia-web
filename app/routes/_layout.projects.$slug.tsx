@@ -55,6 +55,14 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { project: { ...project, cover } };
 }
 
+// Built once at module level: a new components object on each render gives
+// React new block component types, so it remounts them, and each remount
+// gets a new useId seed, visibly redrawing the distortion.
+const descriptionComponents = distortComponents({
+  preset: "wavy",
+  blocks: ["normal", "h1", "h2", "h3"],
+});
+
 export default function ProjectDetail() {
   const { project } = useLoaderData<typeof loader>();
   const activeProject = useStore($activeProject);
@@ -135,10 +143,7 @@ export default function ProjectDetail() {
                 <div className="mt-4 text-md leading-5">
                   <PortableText
                     value={project.description}
-                    components={distortComponents({
-                      preset: "wavy",
-                      blocks: ["normal", "h1", "h2", "h3"],
-                    })}
+                    components={descriptionComponents}
                   />
                 </div>
               )}

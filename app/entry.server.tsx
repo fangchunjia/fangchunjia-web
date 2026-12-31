@@ -1,7 +1,20 @@
-import type { EntryContext } from "react-router";
-import { ServerRouter } from "react-router";
+import type { EntryContext, HandleErrorFunction } from "react-router";
+import { ServerRouter, isRouteErrorResponse } from "react-router";
 import { isbot } from "isbot";
 import { renderToReadableStream } from "react-dom/server";
+
+// Server error logging. Same as React Router's default, except it skips 404s:
+// an unknown URL (often a bot probing `/wp-admin` and the like) would otherwise
+// log "No route matches URL" with a stack trace, burying real errors in the
+// Worker logs. The 404 page itself is unaffected.
+export const handleError: HandleErrorFunction = (error, { request }) => {
+  if (request.signal.aborted) return;
+  if (isRouteErrorResponse(error) && error.status === 404) return;
+  // Internal error responses wrap the original Error, which has the stack.
+  const inner =
+    isRouteErrorResponse(error) && "error" in error ? error.error : undefined;
+  console.error(inner ?? error);
+};
 
 export default async function handleRequest(
   request: Request,

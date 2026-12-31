@@ -5,6 +5,10 @@
 //
 // No Sanity coupling: distortion is a frontend presentation choice made here at
 // render time, never stored in the content model.
+//
+// Call it once at module level, never inside a component: each call returns new
+// block component types, so calling it per render makes React remount every
+// block, and each remount picks a new seed and visibly redraws the distortion.
 
 import type { PortableTextComponents } from "@portabletext/react";
 import type { ReactNode } from "react";

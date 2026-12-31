@@ -4,12 +4,15 @@ From exploratory testing on 2026-10-31. Unverified, based on a partial read of t
 
 ## Questions
 
-1. Is `$activeProject` (or `$hoveredProject`) ever cleared? `app/stores/ui.ts` gives `$activeProject` priority over hover after a click. If nothing resets it, Flirt stays activated after leaving `/projects`.
-2. Can the 1.1 MB (314 KB gzipped) `MediaRenderer` client chunk shrink? It is all Mux Player: hls.js for streaming (most of it), the media-chrome control UI (hidden on this site), Mux Data and Google Cast support. The lighter `<mux-video>` element (about 790 KB, mostly hls.js) would drop the UI, and it can turn off Cast, which Mux Player can't (see below).
-6. Mux Player loads Google's Cast scripts from `www.gstatic.com` in Chrome, sending visitors' IPs to Google. Mux Player 3.14.1 has no option to turn this off. `<mux-video>` accepts `disableremoteplayback`, but switching means handling the poster and blur-up placeholder by hand.
-3. Is `useCdn: true` on the Sanity client deliberate? Edits can lag, and there is no draft preview or Visual Editing.
-4. What should an unknown URL log? `/nope` logs `No route matches URL` as an error in the dev server.
-5. Is the ABC Otto trial font licensed for production? The files are `-Trial.otf` and are served from `public/fonts`.
+1. Can the 1.1 MB (314 KB gzipped) `MediaRenderer` client chunk shrink? It is all Mux Player: hls.js for streaming (most of it), the media-chrome control UI (hidden on this site), Mux Data and Google Cast support. The lighter `<mux-video>` element (about 790 KB, mostly hls.js) would drop the UI, and it can turn off Cast, which Mux Player can't (see question 2). Kept as is for now.
+2. Mux Player loads Google's Cast scripts from `www.gstatic.com` in Chrome, sending visitors' IPs to Google. Mux Player 3.14.1 has no option to turn this off. `<mux-video>` accepts `disableremoteplayback`, but switching means handling the poster and blur-up placeholder by hand. Kept as is for now.
+
+## Answered
+
+- **Unknown URLs no longer log a server error.** `handleError` in `app/entry.server.tsx` skips 404s, which used to log `No route matches URL` with a stack trace in production. Other errors are logged as before.
+- **`$activeProject` and `$hoveredProject` are cleared** when leaving the projects section: `app/routes/_layout.projects.tsx` resets both to `null` when it unmounts, so Flirt does not stay activated on Home or About.
+- **`useCdn: true` on the Sanity client is deliberate**, as of 2026-12-31. **Why:** the CDN is faster and the content changes rarely. **Accepted trade-off:** edits can take a while to appear, and there is no draft preview or Visual Editing.
+- **ABC Otto is not purchased yet**, as of 2026-12-31, because the font is not decided. The site serves the `-Trial.otf` files from `public/fonts` until then. Buy a license or switch fonts before launch.
 
 ## Design smells
 
@@ -18,7 +21,7 @@ From exploratory testing on 2026-10-31. Unverified, based on a partial read of t
 - `urlFor(source: any)` in `app/lib/sanity.ts` is loosely typed.
 - `wrangler.jsonc` still has the template var `VALUE_FROM_CLOUDFLARE`.
 - `README.md` is still the stock React Router template.
-- `.claude/skills` and `.agents/skills` are two trees joined by symlinks (see below).
+- `.claude/skills` and `.agents/skills` are two trees joined by symlinks: the entries in `.claude/skills` link into `.agents/skills`.
 
 ## Decisions (intro cover)
 

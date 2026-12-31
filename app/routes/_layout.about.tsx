@@ -24,6 +24,14 @@ export async function loader() {
   return { about };
 }
 
+// Built once at module level: a new components object on each render gives
+// React new block component types, so it remounts them, and each remount
+// gets a new useId seed, visibly redrawing the distortion.
+const bodyComponents = distortComponents({
+  preset: "strong",
+  blocks: ["normal", "h1", "h2", "h3"],
+});
+
 export default function About() {
   const { about } = useLoaderData<typeof loader>();
   return (
@@ -33,10 +41,7 @@ export default function About() {
         <div className="[--tw-prose-body:#000000] prose prose-p:font-medium prose-p:leading-[20px] prose-p:m-0 prose-p:empty:h-[20px] prose-a:font-medium prose-a:no-underline prose-a:text-fangchunjia-pink">
           <PortableText
             value={about.body}
-            components={distortComponents({
-              preset: "strong",
-              blocks: ["normal", "h1", "h2", "h3"],
-            })}
+            components={bodyComponents}
           />
         </div>
       </article>
