@@ -106,7 +106,10 @@
      (content-start column)  (content, to the right edge of the screen)
 
    The shell owns what every page shares: the left edge, the offset below the
-   fixed header, and no space at the bottom. The right edge is each page's
+   fixed header, and the gutter at the end of the page. The bottom gutter is
+   ordinary padding after the last item, so it shows only once the page is
+   scrolled to the end (and min-h-dvh includes it, so it never makes a short
+   page scroll). The right edge is each page's
    choice: add `pr-gutter` for the minimum spacing (About, Projects), or leave
    it off to run flush to the screen edge (Home). A page that needs to break
    out to the left as well (e.g. the home cover) uses `shell-subgrid` on its
@@ -120,6 +123,7 @@
       [content-end full-end];
     align-content: start;
     padding-top: var(--spacing-header);
+    padding-bottom: var(--spacing-gutter);
   }
   /* :where() keeps these at zero specificity, so utilities and shell-full win. */
   :where(.shell, .shell-subgrid) > * {
@@ -130,9 +134,10 @@
     display: grid;
     grid-template-columns: subgrid;
   }
-  .shell-full {
-    grid-column: full;
-  }
+}
+/* A utility (not a component class) so it takes variants, e.g. `md:shell-full`. */
+@utility shell-full {
+  grid-column: full;
 }
 
 @layer base {

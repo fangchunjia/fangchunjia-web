@@ -33,25 +33,32 @@ export default function Home() {
   return (
     // No right gutter: the cover and the grid run flush to the right edge, by
     // design. Subgrid so the cover can also break out to the left of the
-    // content column.
+    // content column (from md up).
     <div className="shell-subgrid">
       <h1 className="sr-only">Chunjia Fang</h1>
       <article className="shell-subgrid">
-        <section className="shell-full h-[calc(100svh-var(--spacing-header))] pl-[20vw] flex items-end justify-end [container-type:size]">
+        {/* Phones: the cover sits in the flow at full content width, then the
+            grid below it, one item after another (like a project page). From
+            md up: the section fills the first screen below the header (breaking
+            out to the left), and the cover is the largest box of its ratio that
+            fits it, pinned to the bottom right. */}
+        <section className="mb-4 md:mb-0 md:shell-full md:h-[calc(100svh-var(--spacing-header))] md:pl-[20vw] md:flex md:items-end md:justify-end md:[container-type:size]">
           <h2 className="sr-only">Cover</h2>
           <div
+            className={
+              coverAr
+                ? // cq units are relative to the section's content box;
+                  // aspect-ratio derives the height.
+                  "w-full md:w-[min(100cqw,100cqh*var(--cover-ar))]"
+                : "w-full aspect-video md:aspect-auto md:h-full"
+            }
             style={
               coverAr
                 ? {
                     aspectRatio: coverAr,
-                    // Largest box of the cover's ratio that fits the section's
-                    // content area in BOTH axes (cq units are relative to the
-                    // container's content box). `aspect-ratio` derives the
-                    // height; flex pins the box to the bottom-right.
-                    width: "min(100cqw, 100cqh * var(--cover-ar))",
                     ["--cover-ar" as string]: coverAr,
                   }
-                : { width: "100%", height: "100%" }
+                : undefined
             }
           >
             <MediaRenderer media={home?.cover?.media} fit="contain" />

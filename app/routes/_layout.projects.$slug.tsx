@@ -100,11 +100,11 @@ export default function ProjectDetail() {
         <h1 className="sr-only">{project.title}</h1>
         <section className="flex">
           <h2 className="sr-only">Cover</h2>
-          {/* Ratio-driven box bounded by both maxes: at most half the page
-                  width and half the screen height below the header; aspect-ratio
-                  derives the other side. */}
+          {/* Ratio-driven box; aspect-ratio derives the height. Phones: full
+              width, like the grid items below. From md up: at most half the
+              page width and half the screen height below the header. */}
           <div
-            className="max-h-[calc((100svh-var(--spacing-header))/2)] max-w-[50cqw] m-auto"
+            className="w-full md:w-auto md:max-h-[calc((100svh-var(--spacing-header))/2)] md:max-w-[50cqw] m-auto"
             style={{
               aspectRatio: getMediaAspectRatio(project.cover.media),
             }}
