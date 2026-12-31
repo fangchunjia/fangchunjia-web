@@ -10,7 +10,6 @@ import { PortableText } from "@portabletext/react";
 import { distortComponents } from "~/components/portableTextDistort";
 import DistortedText from "~/components/DistortedText";
 import { $activeProject } from "~/stores/ui";
-import ReactLenis from "lenis/react";
 import { useStore } from "@nanostores/react";
 import type { CoverMedia } from "~/types/project";
 import applyAccentColor from "~/utils/applyAccentColor";
@@ -90,74 +89,74 @@ export default function ProjectDetail() {
   return (
     <>
       <BackOverlay />
-      <ReactLenis
-        className="fixed w-[84vw] h-[calc(100dvh_-_var(--spacing-space-top))] right-0 bottom-0 z-overlay-content overflow-y-auto overscroll-contain [container-type:size]"
-        options={{ lerp: 0.1, duration: 1.5, syncTouch: true }}
-      >
-        <article className="p-8">
-          {/* Server-rendered document heading. Visually hidden — the project
+      {/* In the page flow like every other page: the shell places it, the root
+          Lenis scrolls it, and it passes under the header. It sits above the
+          desktop backdrop link (z-overlay-content over z-overlay), so only the
+          space around it goes back. Inline-size container for the cover cap. */}
+      <article className="relative z-overlay-content pt-8 pr-gutter [container-type:inline-size]">
+        {/* Server-rendered document heading. Visually hidden — the project
               title is shown via the floating overlay in the projects layout —
               but present in SSR HTML for crawlers and assistive tech. */}
-          <h1 className="sr-only">{project.title}</h1>
-          <section className="flex">
-            <h2 className="sr-only">Cover</h2>
-            {/* Ratio-driven box bounded by both maxes: width fills, aspect-ratio
+        <h1 className="sr-only">{project.title}</h1>
+        <section className="flex">
+          <h2 className="sr-only">Cover</h2>
+          {/* Ratio-driven box bounded by both maxes: at most half the page
+                  width and half the screen height below the header; aspect-ratio
+                  derives the other side. */}
+          <div
+            className="max-h-[calc((100svh-var(--spacing-header))/2)] max-w-[50cqw] m-auto"
+            style={{
+              aspectRatio: getMediaAspectRatio(project.cover.media),
+            }}
+          >
+            <MediaRenderer media={project.cover.media} fit="contain" />
+          </div>
+        </section>
+        <section className="grid grid-cols-12 gap-4 mt-8">
+          <h2 className="sr-only">Info</h2>
+          {/* Ratio-driven box bounded by both maxes: width fills, aspect-ratio
                   derives height, and max-height re-shrinks width when it binds. */}
-            <div
-              className="max-h-[50cqh] max-w-[50cqw] m-auto"
-              style={{
-                aspectRatio: getMediaAspectRatio(project.cover.media),
-              }}
-            >
-              <MediaRenderer media={project.cover.media} fit="contain" />
-            </div>
-          </section>
-          <section className="grid grid-cols-12 gap-4 mt-8">
-            <h2 className="sr-only">Info</h2>
-            {/* Ratio-driven box bounded by both maxes: width fills, aspect-ratio
-                  derives height, and max-height re-shrinks width when it binds. */}
-            <div className="col-start-1 col-span-12 font-medium text-accent leading-4">
-              <div className="text-sm leading-5">
+          <div className="col-start-1 col-span-12 font-medium text-accent leading-4">
+            <div className="text-sm leading-5">
+              <div>
+                <DistortedText as="span" preset="wavy">
+                  {project.year}
+                </DistortedText>
+              </div>
+              {project.externalLink && (
                 <div>
                   <DistortedText as="span" preset="wavy">
-                    {project.year}
+                    {project.externalLink}
                   </DistortedText>
                 </div>
-                {project.externalLink && (
-                  <div>
-                    <DistortedText as="span" preset="wavy">
-                      {project.externalLink}
-                    </DistortedText>
-                  </div>
-                )}
-                {project.subtitle && (
-                  <div>
-                    <DistortedText as="span" preset="wavy">
-                      {project.subtitle}
-                    </DistortedText>
-                  </div>
-                )}
-              </div>
-
-              {project.description && (
-                <div className="mt-4 text-md leading-5">
-                  <PortableText
-                    value={project.description}
-                    components={descriptionComponents}
-                  />
+              )}
+              {project.subtitle && (
+                <div>
+                  <DistortedText as="span" preset="wavy">
+                    {project.subtitle}
+                  </DistortedText>
                 </div>
               )}
             </div>
+
+            {project.description && (
+              <div className="mt-4 text-md leading-5">
+                <PortableText
+                  value={project.description}
+                  components={descriptionComponents}
+                />
+              </div>
+            )}
+          </div>
+        </section>
+        {/* Images section — follows cover in natural flow */}
+        {project.grid?.length && (
+          <section className="mt-8">
+            <h2 className="sr-only">Gallery</h2>
+            <MediaGrid grid={project.grid} />
           </section>
-          {/* Images section — follows cover in natural flow */}
-          {project.grid?.length && (
-            <section className="mt-8">
-              <h2 className="sr-only">Gallery</h2>
-              <MediaGrid grid={project.grid} />
-            </section>
-          )}
-        </article>
-      </ReactLenis>
+        )}
+      </article>
     </>
   );
 }

@@ -31,10 +31,13 @@ export default function Home() {
   const coverAr = getMediaAspectRatio(home?.cover?.media);
 
   return (
-    <div className="w-full">
+    // No right gutter: the cover and the grid run flush to the right edge, by
+    // design. Subgrid so the cover can also break out to the left of the
+    // content column.
+    <div className="shell-subgrid">
       <h1 className="sr-only">Chunjia Fang</h1>
-      <article className="">
-        <section className="h-dvh pl-[20vw] pt-space-top flex items-end justify-end [container-type:size]">
+      <article className="shell-subgrid">
+        <section className="shell-full h-[calc(100svh-var(--spacing-header))] pl-[20vw] flex items-end justify-end [container-type:size]">
           <h2 className="sr-only">Cover</h2>
           <div
             style={
@@ -54,7 +57,7 @@ export default function Home() {
             <MediaRenderer media={home?.cover?.media} fit="contain" />
           </div>
         </section>
-        <section className="pl-space-left">
+        <section>
           <MediaGrid grid={home?.grid} />
         </section>
       </article>

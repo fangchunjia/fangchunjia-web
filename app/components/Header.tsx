@@ -1,5 +1,5 @@
 import Branding from "./Branding";
-import Nav from "./Nav";
+import Nav, { MobileNav } from "./Nav";
 
 export default function Header({
   onClickBranding,
@@ -7,7 +7,7 @@ export default function Header({
   onClickBranding: Function;
 }) {
   return (
-    <header className="fixed z-chrome flex inset-x-0 h-14">
+    <header className="fixed z-chrome flex inset-x-0 h-header">
       <button
         type="button"
         aria-label="Toggle portrait photo"
@@ -19,6 +19,7 @@ export default function Header({
         <Branding />
       </button>
       <Nav />
+      <MobileNav />
     </header>
   );
 }

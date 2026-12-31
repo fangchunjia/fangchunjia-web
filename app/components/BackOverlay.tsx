@@ -8,11 +8,12 @@ export default function BackOverlay() {
   return (
     <>
       {/* Pointer-only shortcut. Hidden from keyboard and assistive tech, which
-          use the labelled Back link in the nav. */}
+          use the labelled Back link in the nav. Desktop only: on phones the
+          panel is full width and the header's Back link is enough. */}
       <Link
         aria-hidden="true"
         tabIndex={-1}
-        className="fixed inset-0 z-overlay"
+        className="hidden md:block fixed inset-0 z-overlay"
         to={"/projects"}
         onMouseMove={(e) => {
           setHovered(true);

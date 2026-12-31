@@ -41,9 +41,11 @@ export default function ProjectTitle({
         y: y,
         color: project.accentColor.hex,
       }}
-      className="font-medium text-lg fixed z-chrome"
+      // Decorative, so it never takes clicks or taps meant for what is under it
+      // (e.g. the header Back link on phones).
+      className="font-medium text-lg fixed z-chrome pointer-events-none"
     >
-      <div className="pointer-events-none leading-6">
+      <div className="leading-6">
         <DistortedText as="span" preset="strong">
           {project.title}
         </DistortedText>

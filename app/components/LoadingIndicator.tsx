@@ -25,7 +25,7 @@ export default function LoadingIndicator({ delay = 300 }: { delay?: number }) {
   return (
     <div
       role="status"
-      className="fixed bottom-3 right-3 z-chrome text-xs pointer-events-none"
+      className="fixed bottom-3 right-gutter z-chrome text-xs pointer-events-none"
     >
       loading...
     </div>
