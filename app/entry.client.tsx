@@ -23,8 +23,9 @@ Sentry.init({
     urlQueryParams: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
   },
   integrations: [Sentry.reactRouterTracingIntegration()],
-  // Every trace in dev so you can see one when testing; 10% in production.
-  tracesSampleRate: import.meta.env.DEV ? 1.0 : 0.1,
+  // Every visit is traced: at portfolio traffic, sampling would leave too few
+  // traces to spot a slow load. Lower this if the Sentry span quota runs short.
+  tracesSampleRate: 1.0,
 });
 
 // Reports router errors to Sentry, except 404s, which only render the "Page not

@@ -7,8 +7,9 @@ export default defineCloudflareOptions(() => ({
   // "development" under `npm run dev`, "production" for builds, so dev errors
   // and traces can be filtered out in Sentry.
   environment: import.meta.env.MODE,
-  // Every trace in dev so you can see one when testing; 10% in production.
-  tracesSampleRate: import.meta.env.DEV ? 1.0 : 0.1,
+  // Every visit is traced: at portfolio traffic, sampling would leave too few
+  // traces to spot a slow load. Lower this if the Sentry span quota runs short.
+  tracesSampleRate: 1.0,
   // Turns off collection of data that could identify visitors. Adjust per category:
   // https://docs.sentry.io/platforms/javascript/configuration/options/#dataCollection
   dataCollection: {

@@ -2,7 +2,7 @@ import { PortableText } from "@portabletext/react";
 import { distortComponents } from "~/components/portableTextDistort";
 import { client } from "~/lib/sanity";
 import { aboutQuery } from "~/lib/queries";
-import { data, useLoaderData } from "react-router";
+import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/_layout.about";
 import { rootOrigin, seoMeta } from "~/lib/seo";
 
@@ -45,6 +45,11 @@ export default function About() {
           />
         </div>
       </article>
+      <footer className="mt-16 pb-16 text-sm font-medium">
+        <Link to="/privacy" className="text-fangchunjia-pink">
+          Privacy
+        </Link>
+      </footer>
     </div>
   );
 }

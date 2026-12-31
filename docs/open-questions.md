@@ -6,6 +6,7 @@ From exploratory testing on 2026-10-31. Unverified, based on a partial read of t
 
 1. Can the 1.1 MB (314 KB gzipped) `MediaRenderer` client chunk shrink? It is all Mux Player: hls.js for streaming (most of it), the media-chrome control UI (hidden on this site), Mux Data and Google Cast support. The lighter `<mux-video>` element (about 790 KB, mostly hls.js) would drop the UI, and it can turn off Cast, which Mux Player can't (see question 2). Kept as is for now.
 2. Mux Player loads Google's Cast scripts from `www.gstatic.com` in Chrome, sending visitors' IPs to Google. Mux Player 3.14.1 has no option to turn this off. `<mux-video>` accepts `disableremoteplayback`, but switching means handling the poster and blur-up placeholder by hand. Kept as is for now.
+3. The privacy page (`app/routes/_layout.privacy.tsx`) has a placeholder contact email. Add a real one before launch, and update the page whenever a cookie, browser storage or third-party service is added.
 
 ## Answered
 
@@ -22,6 +23,13 @@ From exploratory testing on 2026-10-31. Unverified, based on a partial read of t
 - `wrangler.jsonc` still has the template var `VALUE_FROM_CLOUDFLARE`.
 - `README.md` is still the stock React Router template.
 - `.claude/skills` and `.agents/skills` are two trees joined by symlinks: the entries in `.claude/skills` link into `.agents/skills`.
+
+## Decisions (observability)
+
+- Sentry is the one place for observability, as of 2026-12-31: errors, tracing and page speed (Web Vitals) for both the browser and the Worker. **Why:** one place to see problems. Cloudflare Web Analytics was set aside for this reason.
+  - **Accepted trade-off:** Sentry with tracing makes the main browser script about 1.8 times bigger (about 211 KB to 386 KB, 125 KB gzipped).
+  - 404s are not reported, in the browser or on the Worker.
+  - Every visit is traced (`tracesSampleRate: 1.0`) because portfolio traffic is low. Lower it if the Sentry span quota runs short, and update the privacy page to match.
 
 ## Decisions (intro cover)
 
