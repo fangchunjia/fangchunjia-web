@@ -8,6 +8,7 @@ There is no test or lint script. Verify a change with:
 
 - `npm run typecheck` (also regenerates Cloudflare and route types; run it after adding or renaming a route).
 - `npm run build`.
+- `npm run format` after editing. A pre-commit hook (Husky + lint-staged) also runs Prettier on staged files, then `npm run typecheck`; the commit stops if typecheck fails. Prettier uses its defaults (`.prettierrc` is `{}`); generated files and `.agents/` / `.claude/` are in `.prettierignore`.
 - For UI changes, run `npm run dev` (http://localhost:5173) and look at the page. Typecheck and build pass without proving the motion works.
 
 ## Layout
