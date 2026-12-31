@@ -1,12 +1,10 @@
 import { atom, computed } from "nanostores";
 import type { ProjectInfo } from "~/types/project";
 
-// Owned by ProjectList (/projects), to keep track of the hovered project
+// Owned by ProjectList (/projects), to keep track of the hovered project. The
+// projects layout reads it to decide whether the floating title follows the
+// pointer.
 export const $hoveredProject = atom<ProjectInfo | null>(null);
-
-// Owned by ProjectList (/projects), the actual hovered list-item DOM element.
-// Read live by the layout's mousemove handler to position the shadow title.
-export const $hoveredEl = atom<HTMLElement | null>(null);
 
 // Owned by ProjectList (/projects), to keep track of the clicked project.
 // When it's different from $hoveredProject, it should have priority (activeProject || hoveredProject).

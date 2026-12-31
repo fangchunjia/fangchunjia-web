@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet, useMatches } from "react-router";
 import { useStore } from "@nanostores/react";
 import { useMotionValue } from "motion/react";
-import { $activeProject, $hoveredEl, $hoveredProject } from "~/stores/ui";
+import { $activeProject, $hoveredProject } from "~/stores/ui";
 import ProjectTitle from "~/components/ProjectTitle";
 
 // Gap (px) from the cursor to the floating title's top-left corner, so the label
@@ -37,15 +37,13 @@ export default function ProjectsLayout() {
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
-      const el = $hoveredEl.get();
-      if (!el || !el.isConnected) return;
-      // Float the title just off the cursor's bottom-right while hovering. Skip
-      // once a project is clicked — the title then holds at its captured spot.
-      if (!$activeProject.get()) {
-        titleX.set(e.clientX + CURSOR_OFFSET.x);
-        titleY.set(e.clientY + CURSOR_OFFSET.y);
-        setHasPointerPosition(true);
-      }
+      // Float the title just off the cursor's bottom-right while a project is
+      // hovered. Skip once a project is clicked: the title then holds at its
+      // captured spot.
+      if (!$hoveredProject.get() || $activeProject.get()) return;
+      titleX.set(e.clientX + CURSOR_OFFSET.x);
+      titleY.set(e.clientY + CURSOR_OFFSET.y);
+      setHasPointerPosition(true);
     };
     window.addEventListener("mousemove", onMove);
     return () => window.removeEventListener("mousemove", onMove);

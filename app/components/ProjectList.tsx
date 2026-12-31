@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
-import { $activeProject, $hoveredEl, $hoveredProject } from "~/stores/ui";
+import { $activeProject, $hoveredProject } from "~/stores/ui";
 import type { ProjectInfo } from "~/types/project";
 import applyAccentColor from "~/utils/applyAccentColor";
 import DistortedText from "./DistortedText";
@@ -29,18 +29,16 @@ export default function ProjectList({ projects }: { projects: ProjectInfo[] }) {
             onClick={() => handleProjectClick(p)}
           >
             <div
-              onMouseMove={(e) => {
+              onMouseMove={() => {
                 $hoveredProject.set(p);
-                $hoveredEl.set(e.currentTarget);
                 applyAccentColor(p.accentColor.hex || DEFAULT_ACCENT_COLOR);
               }}
-              onMouseLeave={(e) => {
-                // When moving between adjacent items the next item's mouseenter
+              onMouseLeave={() => {
+                // When moving between adjacent items the next item's mousemove
                 // can fire before this leave; guard so a stale leave doesn't
                 // clobber the hover that already took over.
-                if ($hoveredEl.get() !== e.currentTarget) return;
+                if ($hoveredProject.get()?._id !== p._id) return;
                 $hoveredProject.set(null);
-                $hoveredEl.set(null);
                 applyAccentColor(committed.current);
               }}
             >
