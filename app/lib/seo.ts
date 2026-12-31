@@ -15,8 +15,7 @@ export function rootOrigin(
   matches: ReadonlyArray<{ id: string } | undefined>,
 ): string {
   const root = matches.find((m) => m?.id === "root") as
-    | { loaderData?: { origin?: string } }
-    | undefined;
+    { loaderData?: { origin?: string } } | undefined;
   return root?.loaderData?.origin ?? "";
 }
 
@@ -47,7 +46,10 @@ export function seoMeta({
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:type", content: type },
-    { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+    {
+      name: "twitter:card",
+      content: image ? "summary_large_image" : "summary",
+    },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
   ];

@@ -21,7 +21,7 @@ export function meta({ matches, location }: Route.MetaArgs) {
 
 export default function Privacy() {
   return (
-    <div className="pl-space-left pr-8 pt-space-top pb-24 w-full">
+    <div className="pr-gutter">
       <article className="[--tw-prose-body:#000000] [--tw-prose-headings:#000000] [--tw-prose-bold:#000000] [--tw-prose-bullets:#000000] prose max-w-2xl prose-p:font-medium prose-p:leading-[20px] prose-li:font-medium prose-li:leading-[20px] prose-headings:font-medium prose-h1:text-lg prose-h2:text-base prose-h2:mt-8 prose-h2:mb-2 prose-a:font-medium prose-a:no-underline prose-a:text-fangchunjia-pink">
         <h1>Privacy</h1>
         <p>Last updated {LAST_UPDATED}.</p>

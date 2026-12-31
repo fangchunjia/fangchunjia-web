@@ -1,0 +1,16 @@
+# Build output and generated files
+build/
+.react-router/
+.wrangler/
+worker-configuration.d.ts
+app/types/sanity.types.ts
+schema.json
+package-lock.json
+
+# Static assets
+public/
+
+# Agent skills (installed from upstream, see skills-lock.json)
+.agents/
+.claude/
+skills-lock.json

@@ -9,12 +9,34 @@
 
 import {
   DISTORT_PRESETS,
+  phoneDistortConfig,
+  phoneFilterId,
   resolveDistortConfig,
   type DistortConfig,
 } from "~/lib/distortPresets";
 
 /** Stable filter id for a named preset. */
 export const distortFilterId = (preset: string) => `distort-${preset}`;
+
+/**
+ * The <filter> for a config, plus its phone variant when the config has a
+ * distinct `phoneScale`.
+ */
+export function DistortFilters({
+  id,
+  config,
+}: {
+  id: string;
+  config?: DistortConfig;
+}) {
+  const phone = phoneDistortConfig(config);
+  return (
+    <>
+      <DistortFilter id={id} config={config} />
+      {phone && <DistortFilter id={phoneFilterId(id)} config={phone} />}
+    </>
+  );
+}
 
 /** A single <filter> element (feTurbulence -> optional blur -> displacement). */
 export function DistortFilter({
@@ -48,7 +70,11 @@ export function DistortFilter({
         result="NOISE"
       />
       {c.blur > 0 && (
-        <feGaussianBlur in="SourceGraphic" stdDeviation={c.blur} result="BLURRED" />
+        <feGaussianBlur
+          in="SourceGraphic"
+          stdDeviation={c.blur}
+          result="BLURRED"
+        />
       )}
       <feDisplacementMap
         in={displaceIn}
@@ -82,7 +108,11 @@ export default function DistortionDefs() {
     >
       <defs>
         {shared.map(([name, config]) => (
-          <DistortFilter key={name} id={distortFilterId(name)} config={config} />
+          <DistortFilters
+            key={name}
+            id={distortFilterId(name)}
+            config={config}
+          />
         ))}
       </defs>
     </svg>

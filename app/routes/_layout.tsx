@@ -39,11 +39,13 @@ function Main() {
     else lenis?.start();
   }, [lenis, isCoverUp]);
 
+  // `shell` (app.css) places the page below the header, from the content start;
+  // each page sets its own right spacing. It has no fixed height: a long page (About, the
+  // project list) grows it, and the ResizeObserver above keeps Lenis's scroll
+  // limit in step.
   return (
-    <main ref={mainRef} className="w-full min-h-dvh flex flex-col">
-      <div className="w-full flex flex-col flex-1">
-        <Outlet />
-      </div>
+    <main ref={mainRef} className="shell min-h-dvh">
+      <Outlet />
     </main>
   );
 }

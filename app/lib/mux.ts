@@ -42,9 +42,7 @@ function toCssAspectRatio(
 /**
  * @description Augment a project cover with a blur `placeholder` and a CSS-ready `aspectRatio` so the player can reserve its box before the video loads.
  */
-export async function enrichCover(
-  cover: ProjectCover,
-): Promise<ProjectCover> {
+export async function enrichCover(cover: ProjectCover): Promise<ProjectCover> {
   const media = cover?.media;
   const playbackId = media?.video?.asset?.playbackId;
   if (media?.mediaType !== "video" || !playbackId) return cover;

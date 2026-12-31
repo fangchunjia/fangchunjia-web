@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import type { ComponentType } from "react";
+import { useEffect, useRef, type ComponentType } from "react";
 import { NavLink, useLocation } from "react-router";
 import HomeGraphic from "~/assets/graphics/home.svg?react";
 import AboutGraphic from "~/assets/graphics/about.svg?react";
@@ -19,7 +19,8 @@ const navItems: NavItem[] = [
     title: "Projects",
     to: "/projects",
     Graphic: ProjectsGraphic,
-    parentClassName: "pl-2 pt-1 pr-1 pb-1",
+    // pl-nav-inset: page content on desktop starts where this graphic starts.
+    parentClassName: "pl-nav-inset pt-1 pr-1 pb-1",
     graphicClassName: "*:fill-accent",
   },
   {
@@ -37,6 +38,27 @@ const navItems: NavItem[] = [
     graphicClassName: "*:fill-accent",
   },
 ];
+
+// Index of the nav item for the current page, or -1.
+function useActiveIndex() {
+  const location = useLocation();
+  return navItems.findIndex((e) =>
+    e.to === "/"
+      ? location.pathname === "/"
+      : location.pathname.startsWith(e.to),
+  );
+}
+
+// Where the Back link goes, or null when there is none: shown on a child of any
+// non-root nav item (e.g. "/projects/foo" goes back to "/projects"), but not on
+// the nav item roots themselves.
+export function useBackPath(): string | null {
+  const location = useLocation();
+  const isChild = navItems.some(
+    (e) => e.to !== "/" && location.pathname.startsWith(`${e.to}/`),
+  );
+  return isChild ? location.pathname.replace(/\/[^/]+\/?$/, "") || "/" : null;
+}
 
 function NavItem({ item, distance }: { item: NavItem; distance: number }) {
   const { Graphic } = item;
@@ -70,24 +92,14 @@ function NavItem({ item, distance }: { item: NavItem; distance: number }) {
   );
 }
 
+// Desktop nav: the three graphics in a row, plus Back on child pages. Hidden on
+// phones, where <MobileNav> takes over.
 export default function Nav() {
-  const location = useLocation();
-  const activeIndex = navItems.findIndex((e) =>
-    e.to === "/"
-      ? location.pathname === "/"
-      : location.pathname.startsWith(e.to),
-  );
-
-  // Show a back link when the current path is a child of any non-root nav item
-  // (e.g. "/projects/foo"), but not on the nav item roots themselves. The back
-  // link points at the parent path (the segment above the current one).
-  const showBack = navItems.some(
-    (e) => e.to !== "/" && location.pathname.startsWith(`${e.to}/`),
-  );
-  const parentPath = location.pathname.replace(/\/[^/]+\/?$/, "") || "/";
+  const activeIndex = useActiveIndex();
+  const backPath = useBackPath();
 
   return (
-    <nav aria-label="Primary" className="w-96 flex relative">
+    <nav aria-label="Primary" className="hidden md:flex w-96 relative">
       {navItems.map((item, index) => (
         <NavItem
           key={item.to}
@@ -95,11 +107,55 @@ export default function Nav() {
           distance={Math.abs(activeIndex - index)}
         />
       ))}
-      {showBack && (
+      {backPath && (
         <div className="absolute top-0 left-[224px] text-sm">
-          <Back to={parentPath} />
+          <Back to={backPath} />
         </div>
       )}
     </nav>
+  );
+}
+
+// Phone nav: a "Menu" button that opens the same three graphics in a native
+// popover (top layer, closes on outside tap and Esc, sets aria-expanded on
+// the button). Back stays next to the button. Hidden from `md` up.
+export function MobileNav() {
+  const activeIndex = useActiveIndex();
+  const backPath = useBackPath();
+  const location = useLocation();
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close the menu once a link in it has navigated.
+  useEffect(() => {
+    if (menuRef.current?.matches(":popover-open")) {
+      menuRef.current.hidePopover();
+    }
+  }, [location.pathname]);
+
+  return (
+    <div className="md:hidden ml-auto flex items-start gap-2 pr-gutter text-sm font-medium text-accent">
+      {backPath && <Back to={backPath} />}
+      <button type="button" popoverTarget="mobile-nav" className="py-1 px-2">
+        Menu
+      </button>
+      <div
+        ref={menuRef}
+        id="mobile-nav"
+        popover="auto"
+        // Reset the UA popover box (centered, bordered) to a full-width panel
+        // under the header.
+        className="fixed inset-x-0 top-header bottom-auto m-0 w-full max-w-none h-auto border-0 p-0 pb-4 bg-fangchunjia-gray text-accent"
+      >
+        <nav aria-label="Primary" className="flex flex-col pl-gutter">
+          {navItems.map((item, index) => (
+            <NavItem
+              key={item.to}
+              item={item}
+              distance={Math.abs(activeIndex - index)}
+            />
+          ))}
+        </nav>
+      </div>
+    </div>
   );
 }

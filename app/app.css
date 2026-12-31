@@ -76,10 +76,68 @@
   --z-index-overlay-content: 40; /* detail scroll panel + Back label */
   --z-index-chrome: 50; /* header, quote, purikura, progress, floating title */
   --z-index-cover: 60; /* cover hides everything */
-  --spacing-space-left: 208px;
-  --spacing-space-top: 56px;
+  /* Shell geometry. Phone values here; desktop values in the media query below.
+     Utilities: h-header, w-brand, pl-nav-inset, px-gutter, left-content-start… */
+  --spacing-header: 3.5rem; /* fixed header height; page content starts below it */
+  --spacing-brand: 12.5rem; /* <Branding> width, so where the nav starts */
+  --spacing-nav-inset: 0.5rem; /* left inset of the first nav graphic ("projects") */
+  --spacing-gutter: 1rem; /* minimum distance between content and the screen edge */
+  /* Left edge of page content: the gutter on phones, the start of "projects" in
+     the nav on desktop. */
+  --spacing-content-start: var(--spacing-gutter);
   --cursor-default: url("/cursors/cursor-02.png"), default;
   --cursor-pointer: url("/cursors/cursor-01.png"), pointer;
+}
+
+/* Desktop shell. 48rem is Tailwind's `md` breakpoint; the nav collapses into a
+   menu button below it (see Header). */
+@media (width >= 48rem) {
+  :root {
+    --spacing-gutter: 2rem;
+    --spacing-content-start: calc(
+      var(--spacing-brand) + var(--spacing-nav-inset)
+    );
+  }
+}
+
+/* Page layout grid, applied once by <Main> in _layout.tsx. Named lines:
+
+     full-start | content-start ................ content-end, full-end
+     (content-start column)  (content, to the right edge of the screen)
+
+   The shell owns what every page shares: the left edge, the offset below the
+   fixed header, and the gutter at the end of the page. The bottom gutter is
+   ordinary padding after the last item, so it shows only once the page is
+   scrolled to the end (and min-h-dvh includes it, so it never makes a short
+   page scroll). The right edge is each page's
+   choice: add `pr-gutter` for the minimum spacing (About, Projects), or leave
+   it off to run flush to the screen edge (Home). A page that needs to break
+   out to the left as well (e.g. the home cover) uses `shell-subgrid` on its
+   root and `shell-full` on that section; everything else stays in `content`. */
+@layer components {
+  .shell {
+    display: grid;
+    grid-template-columns:
+      [full-start] var(--spacing-content-start)
+      [content-start] minmax(0, 1fr)
+      [content-end full-end];
+    align-content: start;
+    padding-top: var(--spacing-header);
+    padding-bottom: var(--spacing-gutter);
+  }
+  /* :where() keeps these at zero specificity, so utilities and shell-full win. */
+  :where(.shell, .shell-subgrid) > * {
+    grid-column: content;
+  }
+  .shell-subgrid {
+    grid-column: full;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+}
+/* A utility (not a component class) so it takes variants, e.g. `md:shell-full`. */
+@utility shell-full {
+  grid-column: full;
 }
 
 @layer base {
@@ -104,8 +162,21 @@
 
 /* The gray sits on <html> only (the canvas, shown until the background image
    loads). A body background would paint over <Background>'s negative z-index. */
+/* Text distortion (<DistortedText>): the phone filter below md, the full one
+   from md up. Both ids are set per element as --distort-phone / --distort. */
+[data-distort] {
+  filter: var(--distort-phone);
+}
+@media (width >= 48rem) {
+  [data-distort] {
+    filter: var(--distort);
+  }
+}
+
 html {
   @apply bg-fangchunjia-gray;
+  /* In-page anchors and focus scrolling land below the fixed header. */
+  scroll-padding-top: var(--spacing-header);
 }
 
 html,

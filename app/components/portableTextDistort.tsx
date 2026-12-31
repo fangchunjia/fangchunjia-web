@@ -33,7 +33,8 @@ export function distortComponents({
   config?: DistortConfig;
   blocks?: BlockStyle[];
 }): PortableTextComponents {
-  const block: Record<string, (props: { children?: ReactNode }) => ReactNode> = {};
+  const block: Record<string, (props: { children?: ReactNode }) => ReactNode> =
+    {};
 
   for (const style of blocks) {
     block[style] = ({ children }) => (

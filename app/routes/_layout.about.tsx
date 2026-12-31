@@ -35,17 +35,14 @@ const bodyComponents = distortComponents({
 export default function About() {
   const { about } = useLoaderData<typeof loader>();
   return (
-    <div className="pl-space-left pr-8 pt-space-top w-full">
+    <div className="pr-gutter">
       <h1 className="sr-only">About</h1>
       <article className="">
         <div className="[--tw-prose-body:#000000] prose prose-p:font-medium prose-p:leading-[20px] prose-p:m-0 prose-p:empty:h-[20px] prose-a:font-medium prose-a:no-underline prose-a:text-fangchunjia-pink">
-          <PortableText
-            value={about.body}
-            components={bodyComponents}
-          />
+          <PortableText value={about.body} components={bodyComponents} />
         </div>
       </article>
-      <footer className="mt-16 pb-16 text-sm font-medium">
+      <footer className="mt-16 text-sm font-medium">
         <Link to="/privacy" className="text-fangchunjia-pink">
           Privacy
         </Link>

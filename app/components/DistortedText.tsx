@@ -23,9 +23,11 @@ import {
   type ElementType,
   type ReactNode,
 } from "react";
-import { DistortFilter, distortFilterId } from "./DistortionDefs";
+import { DistortFilters, distortFilterId } from "./DistortionDefs";
 import {
   DISTORT_PRESETS,
+  phoneDistortConfig,
+  phoneFilterId,
   type DistortConfig,
   type DistortPreset,
 } from "~/lib/distortPresets";
@@ -34,7 +36,8 @@ import {
 // SSR-safe, well-spread seed (feTurbulence seeds are integers).
 function hashSeed(s: string): number {
   let h = 0;
-  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+  for (let i = 0; i < s.length; i++)
+    h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
   return Math.abs(h) % 100000;
 }
 
@@ -71,7 +74,11 @@ export default function DistortedText<T extends ElementType = "span">({
   // A fixed-seed preset can reuse the one shared <filter>; anything randomized
   // or bespoke gets its own inline <filter>.
   const useShared = !!preset && !randomize;
-  const filterId = source ? (useShared ? distortFilterId(preset!) : localId) : null;
+  const filterId = source
+    ? useShared
+      ? distortFilterId(preset!)
+      : localId
+    : null;
 
   // Config for the inline path: preset/config settings with the per-instance
   // seed filled in when randomizing.
@@ -80,14 +87,26 @@ export default function DistortedText<T extends ElementType = "span">({
       ? { ...source, seed: randomize ? hashSeed(rawId) : source.seed }
       : undefined;
 
-  // Our filter wins over any incoming style.filter — applying it is the point.
+  // The filter is applied by the [data-distort] rule in app.css, which picks
+  // the phone variant below md. An incoming style.filter is dropped: it would
+  // override that rule, and applying our filter is the point.
+  const hasPhone = !!phoneDistortConfig(source);
+  const { filter: _ignored, ...restStyle } = (style ?? {}) as CSSProperties;
   const mergedStyle: CSSProperties | undefined = filterId
-    ? { ...(style as CSSProperties), filter: `url(#${filterId})` }
+    ? ({
+        ...restStyle,
+        "--distort": `url(#${filterId})`,
+        "--distort-phone": `url(#${hasPhone ? phoneFilterId(filterId) : filterId})`,
+      } as CSSProperties)
     : (style as CSSProperties | undefined);
 
   return (
     <>
-      <Tag style={mergedStyle} {...rest}>
+      <Tag
+        style={mergedStyle}
+        data-distort={filterId ? "" : undefined}
+        {...rest}
+      >
         {children}
       </Tag>
       {inlineConfig && (
@@ -97,7 +116,7 @@ export default function DistortedText<T extends ElementType = "span">({
           style={{ position: "absolute", width: 0, height: 0 }}
         >
           <defs>
-            <DistortFilter id={localId} config={inlineConfig} />
+            <DistortFilters id={localId} config={inlineConfig} />
           </defs>
         </svg>
       )}

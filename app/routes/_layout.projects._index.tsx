@@ -66,13 +66,9 @@ export default function Projects() {
       </div>
       <article className="relative z-content">
         <h1 className="sr-only">Projects</h1>
-        <div className="pl-space-left pr-8 pt-space-top">
-          <section className="">
-            <div className="">
-              <ProjectList projects={projects} />
-            </div>
-          </section>
-        </div>
+        <section className="pr-gutter">
+          <ProjectList projects={projects} />
+        </section>
       </article>
     </div>
   );

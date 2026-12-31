@@ -8,6 +8,7 @@ There is no test or lint script. Verify a change with:
 
 - `npm run typecheck` (also regenerates Cloudflare and route types; run it after adding or renaming a route).
 - `npm run build`.
+- `npm run format` after editing. A pre-commit hook (Husky + lint-staged) also runs Prettier on staged files, then `npm run typecheck`; the commit stops if typecheck fails. Prettier uses its defaults (`.prettierrc` is `{}`); generated files and `.agents/` / `.claude/` are in `.prettierignore`.
 - For UI changes, run `npm run dev` (http://localhost:5173) and look at the page. Typecheck and build pass without proving the motion works.
 
 ## Layout
@@ -20,6 +21,8 @@ There is no test or lint script. Verify a change with:
 
 ## Conventions
 
+- **Shell** (`.shell` in `app/app.css`, applied by `Main` in `_layout.tsx`): every page sits below the fixed header, starts at `--spacing-content-start` (where "projects" starts in the nav on desktop, the gutter on phones) and ends with a `gutter` of space after its last item (padding, so it shows only at the end of the scroll). Pages never set their own top, left or bottom padding. The right edge is per page: add `pr-gutter` for the minimum spacing, or leave it off to run flush (Home). To break out to the left, put `shell-subgrid` on the page root and `shell-full` on the section. Spacing values (`header`, `brand`, `nav-inset`, `gutter`, `content-start`) are defined once in `app.css`; use them, not pixel values. Content scrolling under the header is intended.
+- **Breakpoint**: phone layout below `md` (48rem); the nav collapses into the Menu popover there. The desktop values in `app.css` use the same 48rem.
 - **Accent color**: `--accent` is set per project at runtime (`app/utils/applyAccentColor.tsx`). Use `text-accent` / `--accent` for fills and text, and `--accent-shadow` for the Flirt and Quote rims (it lifts dark accents so the rim stays visible).
 - **Cross-component UI state** lives in nanostores (`app/stores/ui.ts`). Each atom's comment names its owner component; write to an atom only from its owner.
 - **Text distortion** is a static SVG `feTurbulence` -> `feDisplacementMap` filter. Tune the look only in `app/lib/distortPresets.ts`. Render text through `<DistortedText>` or Portable Text via `portableTextDistort.tsx`. `<DistortionDefs>` in `root.tsx` emits one shared `<filter>` per preset.

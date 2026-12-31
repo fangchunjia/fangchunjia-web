@@ -5,14 +5,17 @@ import DistortedText from "./DistortedText";
 export default function ProjectTitle({
   project,
   reveal,
-  x,
-  y,
+  position,
 }: {
   project: ProjectInfo;
   reveal: boolean;
-  x: MotionValue<number>;
-  y: MotionValue<number>;
+  // A pointer position (px, viewport), or "panel": the top-left corner of the
+  // project panel on the detail page, which the shell defines (top: the header
+  // height; left: where content starts). The title then sits in the panel's
+  // top padding, above the cover.
+  position: { x: MotionValue<number>; y: MotionValue<number> } | "panel";
 }) {
+  const atPanel = position === "panel";
   return (
     <motion.div
       // Decorative floating label that duplicates the route's real (sr-only)
@@ -35,15 +38,16 @@ export default function ProjectTitle({
         transition: { duration: 0.8 },
       }}
       style={{
-        top: 0,
-        left: 0,
-        x: x,
-        y: y,
+        ...(atPanel ? {} : { x: position.x, y: position.y }),
         color: project.accentColor.hex,
       }}
-      className="font-medium text-lg fixed z-chrome"
+      // Decorative, so it never takes clicks or taps meant for what is under it
+      // (e.g. the header Back link on phones).
+      className={`font-medium text-lg fixed z-chrome pointer-events-none ${
+        atPanel ? "top-header left-content-start" : "top-0 left-0"
+      }`}
     >
-      <div className="pointer-events-none leading-6">
+      <div className="leading-6">
         <DistortedText as="span" preset="strong">
           {project.title}
         </DistortedText>
