@@ -13,7 +13,7 @@
 import type { PortableTextComponents } from "@portabletext/react";
 import type { ReactNode } from "react";
 import DistortedText from "./DistortedText";
-import type { DistortConfig, DistortPreset } from "~/lib/distortPresets";
+import type { DistortPreset } from "~/lib/distortPresets";
 
 type BlockStyle = "normal" | "h1" | "h2" | "h3";
 
@@ -26,11 +26,9 @@ const BLOCK_TAG: Record<BlockStyle, "p" | "h1" | "h2" | "h3"> = {
 
 export function distortComponents({
   preset,
-  config,
   blocks = ["h1", "h2"],
 }: {
-  preset?: DistortPreset;
-  config?: DistortConfig;
+  preset: DistortPreset;
   blocks?: BlockStyle[];
 }): PortableTextComponents {
   const block: Record<string, (props: { children?: ReactNode }) => ReactNode> =
@@ -38,7 +36,7 @@ export function distortComponents({
 
   for (const style of blocks) {
     block[style] = ({ children }) => (
-      <DistortedText as={BLOCK_TAG[style]} preset={preset} config={config}>
+      <DistortedText as={BLOCK_TAG[style]} preset={preset}>
         {children}
       </DistortedText>
     );

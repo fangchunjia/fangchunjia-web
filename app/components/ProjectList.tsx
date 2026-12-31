@@ -29,6 +29,9 @@ export default function ProjectList({ projects }: { projects: ProjectInfo[] }) {
             onClick={() => handleProjectClick(p)}
           >
             <div
+              // Mouse events, like the projects layout's listener, so this
+              // handler runs first for the same move (React's root listener
+              // before window), for a mouse and for a tap alike.
               onMouseMove={() => {
                 $hoveredProject.set(p);
                 applyAccentColor(p.accentColor.hex || DEFAULT_ACCENT_COLOR);

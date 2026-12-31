@@ -42,7 +42,7 @@ export default function Home() {
             md up: the section fills the first screen below the header (breaking
             out to the left), and the cover is the largest box of its ratio that
             fits it, pinned to the bottom right. */}
-        <section className="mb-4 md:mb-0 md:shell-full md:h-[calc(100svh-var(--spacing-header))] md:pl-[20vw] md:flex md:items-end md:justify-end md:[container-type:size]">
+        <section className="mb-4 md:mb-0 md:shell-full md:h-below-header md:pl-[20vw] md:flex md:items-end md:justify-end md:[container-type:size]">
           <h2 className="sr-only">Cover</h2>
           <div
             className={

@@ -13,6 +13,8 @@ From exploratory testing on 2026-10-31. Unverified, based on a partial read of t
 - **`$activeProject` and `$hoveredProject` are cleared** when leaving the projects section: `app/routes/_layout.projects.tsx` resets both to `null` when it unmounts, so Flirt does not stay activated on Home or About.
 - **`useCdn: true` on the Sanity client is deliberate**, as of 2026-12-31. **Why:** the CDN is faster and the content changes rarely. **Accepted trade-off:** edits can take a while to appear, and there is no draft preview or Visual Editing.
 - **The privacy page has a real contact email**, as of 2026-12-31. Update `app/routes/_layout.privacy.tsx` whenever a cookie, browser storage or third-party service is added.
+- **The mobile media grid stacks items in their Sanity array order**, as of 2026-12-31, with no sorting by `gridRowStart`. Today that matches the desktop reading order on every page. **Accepted trade-off:** if an editor reorders rows in Sanity without reordering the array, mobile and desktop show items in different orders.
+- **Only the project text (`wavy`) is toned down on mobile**, as of 2026-12-31. The About body (`strong`) keeps the same strength on all screens.
 - **ABC Otto is not purchased yet**, as of 2026-12-31, because the font is not decided. The site serves the `-Trial.otf` files from `public/fonts` until then. Buy a license or switch fonts before launch.
 
 ## Design smells

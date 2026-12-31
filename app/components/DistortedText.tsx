@@ -1,20 +1,14 @@
-// Plug-and-play text-distortion wrapper. Renders any element (default <span>)
-// with the SVG warp filter applied, keeping the text as real, selectable,
-// SEO-visible DOM underneath.
+// Text-distortion wrapper. Renders any element (default <span>) with the SVG
+// warp filter applied, keeping the text as real, selectable, SEO-visible DOM
+// underneath. The look comes from a named preset in app/lib/distortPresets.ts.
 //
-// Seeding / randomization:
-//   By default the noise seed is unspecified, so each element gets its OWN seed
-//   derived from React's useId() — a different wave per element, yet identical on
-//   server and client (no hydration mismatch, no flash). Elements rendering a
-//   randomized seed carry their own inline <filter>.
-//   Pin a `seed` (in a preset or via config) to freeze one exact pattern; a
-//   preset with a fixed seed reuses the single shared <filter> from
-//   <DistortionDefs> instead of an inline one.
-//
-// Look source:
-//   • preset="strong"  -> uses that preset's settings.
-//   • config={{ ... }}  -> one-off bespoke settings.
-//   If both are given, `preset` wins.
+// Each element renders its own <filter> right after it:
+// - Seed: a preset without a `seed` gets one per element, derived from React's
+//   useId(): a different wave per element, yet identical on server and client
+//   (no hydration mismatch, no flash). A preset `seed` freezes one pattern.
+// - Mobile: a preset with a distinct `mobileScale` also renders a mobile
+//   filter. SVG filter attributes can't follow a media query, so both are
+//   rendered and the [data-distort] rule in app.css picks one at md.
 
 import {
   useId,
@@ -23,11 +17,9 @@ import {
   type ElementType,
   type ReactNode,
 } from "react";
-import { DistortFilters, distortFilterId } from "./DistortionDefs";
 import {
   DISTORT_PRESETS,
-  phoneDistortConfig,
-  phoneFilterId,
+  resolveDistortConfig,
   type DistortConfig,
   type DistortPreset,
 } from "~/lib/distortPresets";
@@ -41,10 +33,17 @@ function hashSeed(s: string): number {
   return Math.abs(h) % 100000;
 }
 
+// The mobile layout's settings, or null when it uses the full filter.
+function mobileConfig(config: DistortConfig): DistortConfig | null {
+  const { scale, mobileScale } = resolveDistortConfig(config);
+  return mobileScale === undefined || mobileScale === scale
+    ? null
+    : { ...config, scale: mobileScale };
+}
+
 type DistortedTextOwnProps = {
   as?: ElementType;
-  preset?: DistortPreset;
-  config?: DistortConfig;
+  preset: DistortPreset;
   children?: ReactNode;
 };
 
@@ -54,72 +53,97 @@ type DistortedTextProps<T extends ElementType> = DistortedTextOwnProps &
 export default function DistortedText<T extends ElementType = "span">({
   as,
   preset,
-  config,
   children,
   style,
   ...rest
 }: DistortedTextProps<T>) {
   const Tag = (as ?? "span") as ElementType;
   const rawId = useId();
-  const localId = `distortx-${rawId.replace(/[^a-zA-Z0-9]/g, "")}`;
+  const id = `distortx-${rawId.replace(/[^a-zA-Z0-9]/g, "")}`;
 
-  // Settings come from the named preset or the inline config.
-  const source: DistortConfig | undefined = preset
-    ? DISTORT_PRESETS[preset]
-    : config;
+  const presetConfig: DistortConfig = DISTORT_PRESETS[preset];
+  const config = {
+    ...presetConfig,
+    seed: presetConfig.seed ?? hashSeed(rawId),
+  };
+  const mobile = mobileConfig(config);
+  const mobileId = mobile ? `${id}-mobile` : id;
 
-  // No explicit seed => randomize per element (stable across SSR/hydration).
-  const randomize = source ? source.seed === undefined : false;
-
-  // A fixed-seed preset can reuse the one shared <filter>; anything randomized
-  // or bespoke gets its own inline <filter>.
-  const useShared = !!preset && !randomize;
-  const filterId = source
-    ? useShared
-      ? distortFilterId(preset!)
-      : localId
-    : null;
-
-  // Config for the inline path: preset/config settings with the per-instance
-  // seed filled in when randomizing.
-  const inlineConfig: DistortConfig | undefined =
-    source && !useShared
-      ? { ...source, seed: randomize ? hashSeed(rawId) : source.seed }
-      : undefined;
-
-  // The filter is applied by the [data-distort] rule in app.css, which picks
-  // the phone variant below md. An incoming style.filter is dropped: it would
-  // override that rule, and applying our filter is the point.
-  const hasPhone = !!phoneDistortConfig(source);
+  // The [data-distort] rule in app.css applies one of the two ids. An incoming
+  // style.filter is dropped: it would override that rule, and applying our
+  // filter is the point.
   const { filter: _ignored, ...restStyle } = (style ?? {}) as CSSProperties;
-  const mergedStyle: CSSProperties | undefined = filterId
-    ? ({
-        ...restStyle,
-        "--distort": `url(#${filterId})`,
-        "--distort-phone": `url(#${hasPhone ? phoneFilterId(filterId) : filterId})`,
-      } as CSSProperties)
-    : (style as CSSProperties | undefined);
 
   return (
     <>
       <Tag
-        style={mergedStyle}
-        data-distort={filterId ? "" : undefined}
+        data-distort=""
+        style={
+          {
+            ...restStyle,
+            "--distort": `url(#${id})`,
+            "--distort-mobile": `url(#${mobileId})`,
+          } as CSSProperties
+        }
         {...rest}
       >
         {children}
       </Tag>
-      {inlineConfig && (
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          style={{ position: "absolute", width: 0, height: 0 }}
-        >
-          <defs>
-            <DistortFilters id={localId} config={inlineConfig} />
-          </defs>
-        </svg>
-      )}
+      {/* NOT display:none, which breaks filter references in some browsers:
+          zero-size, out of the flow and the accessibility tree instead. */}
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        style={{ position: "absolute", width: 0, height: 0 }}
+      >
+        <defs>
+          <DistortFilter id={id} config={config} />
+          {mobile && <DistortFilter id={mobileId} config={mobile} />}
+        </defs>
+      </svg>
     </>
+  );
+}
+
+/** One <filter> element (feTurbulence -> optional blur -> displacement). */
+function DistortFilter({ id, config }: { id: string; config: DistortConfig }) {
+  const c = resolveDistortConfig(config);
+  const [fx, fy] = Array.isArray(c.baseFrequency)
+    ? c.baseFrequency
+    : [c.baseFrequency, c.baseFrequency];
+  const displaceIn = c.blur > 0 ? "BLURRED" : "SourceGraphic";
+
+  return (
+    // Expanded region so large scale/blur doesn't clip glyph edges.
+    <filter
+      id={id}
+      x="-20%"
+      y="-20%"
+      width="140%"
+      height="140%"
+      colorInterpolationFilters="sRGB"
+    >
+      <feTurbulence
+        type={c.type}
+        baseFrequency={`${fx} ${fy}`}
+        numOctaves={c.numOctaves}
+        seed={c.seed}
+        result="NOISE"
+      />
+      {c.blur > 0 && (
+        <feGaussianBlur
+          in="SourceGraphic"
+          stdDeviation={c.blur}
+          result="BLURRED"
+        />
+      )}
+      <feDisplacementMap
+        in={displaceIn}
+        in2="NOISE"
+        scale={c.scale}
+        xChannelSelector={c.xChannelSelector}
+        yChannelSelector={c.yChannelSelector}
+      />
+    </filter>
   );
 }
