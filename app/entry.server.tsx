@@ -1,42 +1,27 @@
-import type { EntryContext } from "react-router";
-import { ServerRouter } from "react-router";
-import { isbot } from "isbot";
+import * as Sentry from "@sentry/react-router/cloudflare";
+import type { HandleErrorFunction } from "react-router";
+import { ServerRouter, isRouteErrorResponse } from "react-router";
 import { renderToReadableStream } from "react-dom/server";
 
-export default async function handleRequest(
-  request: Request,
-  responseStatusCode: number,
-  responseHeaders: Headers,
-  routerContext: EntryContext,
-) {
-  let shellRendered = false;
-  const userAgent = request.headers.get("user-agent");
+// Renders with `renderToReadableStream` (Workers have no Node streams), waits
+// for all content for bots and SPA Mode, and injects Sentry's trace meta tags
+// so the browser's pageload continues the server's trace.
+const handleRequest: ReturnType<typeof Sentry.createSentryHandleRequest> =
+  Sentry.createSentryHandleRequest({ ServerRouter, renderToReadableStream });
+export default handleRequest;
 
-  const body = await renderToReadableStream(
-    <ServerRouter context={routerContext} url={request.url} />,
-    {
-      onError(error: unknown) {
-        responseStatusCode = 500;
-        // Log streaming rendering errors from inside the shell.  Don't log
-        // errors encountered during initial shell rendering since they'll
-        // reject and get logged in handleDocumentRequest.
-        if (shellRendered) {
-          console.error(error);
-        }
-      },
-    },
-  );
-  shellRendered = true;
+const sentryHandleError = Sentry.createSentryHandleError({ logErrors: false });
 
-  // Ensure requests from bots and SPA Mode renders wait for all content to load before responding
-  // https://react.dev/reference/react-dom/server/renderToPipeableStream#waiting-for-all-content-to-load-for-crawlers-and-static-generation
-  if ((userAgent && isbot(userAgent)) || routerContext.isSpaMode) {
-    await body.allReady;
-  }
-
-  responseHeaders.set("Content-Type", "text/html");
-  return new Response(body, {
-    headers: responseHeaders,
-    status: responseStatusCode,
-  });
-}
+// Server error logging and reporting. Skips 404s: an unknown URL (often a bot
+// probing `/wp-admin` and the like) would otherwise log "No route matches URL"
+// with a stack trace and open a Sentry issue, burying real errors. The 404 page
+// itself is unaffected.
+export const handleError: HandleErrorFunction = (error, args) => {
+  if (args.request.signal.aborted) return;
+  if (isRouteErrorResponse(error) && error.status === 404) return;
+  // Internal error responses wrap the original Error, which has the stack.
+  const inner =
+    isRouteErrorResponse(error) && "error" in error ? error.error : undefined;
+  console.error(inner ?? error);
+  return sentryHandleError(error, args);
+};

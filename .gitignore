@@ -17,3 +17,5 @@ worker-configuration.d.ts
 !.env.example
 
 /.vscode/
+# Sentry Config File
+.env.sentry-build-plugin

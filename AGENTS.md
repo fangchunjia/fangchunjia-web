@@ -26,7 +26,7 @@ There is no test or lint script. Verify a change with:
 - **GSAP**: import `gsap` from `~/lib/gsap`, never from `"gsap"`, and animate with `useGSAP`. Register new plugins in `app/lib/gsap.ts`, inside its browser-only check.
 - **Lenis**: a component that needs the Lenis instance must render inside `<ReactLenis>`, which is why `Main` is split out in `_layout.tsx`. Call `useLenisAutoResize` when content height changes after mount.
 - **Mux blur-up** (`app/lib/mux.ts`) never throws: failure returns `null`, so callers must handle a missing placeholder.
-- **Fonts**: ABC Otto (trial license) for Latin, FZShengSKSJW for CJK, both from `public/fonts`.
+- **Fonts**: ABC Otto (trial files, not purchased yet; see `docs/open-questions.md`) for Latin, FZShengSKSJW for CJK, both from `public/fonts`.
 
 ## Runtime
 
