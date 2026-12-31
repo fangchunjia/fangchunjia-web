@@ -35,6 +35,14 @@ export default defineConfig((config) => ({
     sentryCloudflareVitePlugin(),
     sentryReactRouter(sentryConfig, config),
   ],
+  // Worker (ssr) source maps, for Sentry only: "hidden" leaves out the
+  // sourceMappingURL comment, because sentryOnBuildEnd deletes the maps after
+  // uploading them and `wrangler deploy` would fail on a comment pointing at a
+  // missing file. Set here explicitly: otherwise the Cloudflare Vite plugin
+  // derives it from `upload_source_maps` in wrangler.jsonc, which is off.
+  environments: {
+    ssr: { build: { sourcemap: "hidden" } },
+  },
   resolve: {
     tsconfigPaths: true,
   },
