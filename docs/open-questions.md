@@ -49,4 +49,3 @@ From exploratory testing on 2026-10-31. Unverified, based on a partial read of t
 ## Deferred
 
 - Mobile fixes, including how `object-cover` crops the intro video on portrait phones.
-

@@ -48,7 +48,11 @@ export function DistortFilter({
         result="NOISE"
       />
       {c.blur > 0 && (
-        <feGaussianBlur in="SourceGraphic" stdDeviation={c.blur} result="BLURRED" />
+        <feGaussianBlur
+          in="SourceGraphic"
+          stdDeviation={c.blur}
+          result="BLURRED"
+        />
       )}
       <feDisplacementMap
         in={displaceIn}
@@ -82,7 +86,11 @@ export default function DistortionDefs() {
     >
       <defs>
         {shared.map(([name, config]) => (
-          <DistortFilter key={name} id={distortFilterId(name)} config={config} />
+          <DistortFilter
+            key={name}
+            id={distortFilterId(name)}
+            config={config}
+          />
         ))}
       </defs>
     </svg>

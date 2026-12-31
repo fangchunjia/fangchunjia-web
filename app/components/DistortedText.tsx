@@ -34,7 +34,8 @@ import {
 // SSR-safe, well-spread seed (feTurbulence seeds are integers).
 function hashSeed(s: string): number {
   let h = 0;
-  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+  for (let i = 0; i < s.length; i++)
+    h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
   return Math.abs(h) % 100000;
 }
 
@@ -71,7 +72,11 @@ export default function DistortedText<T extends ElementType = "span">({
   // A fixed-seed preset can reuse the one shared <filter>; anything randomized
   // or bespoke gets its own inline <filter>.
   const useShared = !!preset && !randomize;
-  const filterId = source ? (useShared ? distortFilterId(preset!) : localId) : null;
+  const filterId = source
+    ? useShared
+      ? distortFilterId(preset!)
+      : localId
+    : null;
 
   // Config for the inline path: preset/config settings with the per-instance
   // seed filled in when randomizing.

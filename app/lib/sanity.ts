@@ -28,4 +28,3 @@ export const ogImageUrl = (source: any) =>
     .format("jpg")
     .quality(80)
     .url();
-
