@@ -12,7 +12,10 @@ export default function Layout() {
   const [isPurikuraVisible, setIsPurikuraVisible] = useState<boolean>(false);
 
   return (
-    <ReactLenis root options={{ lerp: 0.1, duration: 1.5, syncTouch: true }}>
+    // Smooths wheel scrolling only. Touch keeps the browser's native scrolling
+    // (no syncTouch): Lenis's simulated touch inertia is flaky on iOS and
+    // speeds a single swipe up far too much.
+    <ReactLenis root options={{ lerp: 0.1 }}>
       <Header
         onClickBranding={() => setIsPurikuraVisible(!isPurikuraVisible)}
       />

@@ -14,7 +14,7 @@ export default function Purikura() {
       drag
       dragMomentum={false}
       // Full width on phones, 20rem from md up.
-      className="fixed top-24 left-0 w-full md:w-80 z-chrome"
+      className="fixed top-[calc(var(--spacing-header)+2.5rem)] left-0 w-full md:w-80 z-chrome"
       alt="Photo of Chunjia"
       src={photo(600)}
       srcSet={`${photo(600)} 600w, ${photo(1080)} 1080w`}

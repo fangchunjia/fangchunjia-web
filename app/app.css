@@ -78,10 +78,27 @@
   --z-index-cover: 60; /* cover hides everything */
   /* Shell geometry. Phone values here; desktop values in the media query below.
      Utilities: h-header, w-brand, pl-nav-inset, px-gutter, left-content-start… */
-  --spacing-header: 3.5rem; /* fixed header height; page content starts below it */
+  /* Safe areas (notch, home indicator, rounded corners), 0 where there are
+     none. viewport-fit=cover (root.tsx) lets the page, and fixed layers like
+     the background, run under them; the values below keep content clear. */
+  --spacing-safe-top: env(safe-area-inset-top, 0px);
+  --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --spacing-safe-left: env(safe-area-inset-left, 0px);
+  --spacing-safe-right: env(safe-area-inset-right, 0px);
+  /* Fixed header height, including the top safe area; page content starts below it */
+  --spacing-header: calc(3.5rem + var(--spacing-safe-top));
   --spacing-brand: 12.5rem; /* <Branding> width, so where the nav starts */
   --spacing-nav-inset: 0.5rem; /* left inset of the first nav graphic ("projects") */
-  --spacing-gutter: 1rem; /* minimum distance between content and the screen edge */
+  /* The gutter's base size: the bottom gap at the end of every page adds the
+     bottom safe area to it. */
+  --spacing-gutter-min: 1rem;
+  /* Minimum distance between content and the screen's sides: the base size,
+     or the side safe areas if larger (a phone in landscape). */
+  --spacing-gutter: max(
+    var(--spacing-gutter-min),
+    var(--spacing-safe-left),
+    var(--spacing-safe-right)
+  );
   /* Screen height below the fixed header (small viewport, so it doesn't jump
      as phone browser bars show and hide). Utilities: h-below-header… */
   --spacing-below-header: calc(100svh - var(--spacing-header));
@@ -96,9 +113,10 @@
    menu button below it (see Header). */
 @media (width >= 48rem) {
   :root {
-    --spacing-gutter: 2rem;
+    --spacing-gutter-min: 2rem;
+    /* The header starts after the left safe area, so "projects" does too. */
     --spacing-content-start: calc(
-      var(--spacing-brand) + var(--spacing-nav-inset)
+      var(--spacing-safe-left) + var(--spacing-brand) + var(--spacing-nav-inset)
     );
   }
 }
@@ -126,7 +144,9 @@
       [content-end full-end];
     align-content: start;
     padding-top: var(--spacing-header);
-    padding-bottom: var(--spacing-gutter);
+    padding-bottom: calc(
+      var(--spacing-gutter-min) + var(--spacing-safe-bottom)
+    );
   }
   /* :where() keeps these at zero specificity, so utilities and shell-full win. */
   :where(.shell, .shell-subgrid) > * {
