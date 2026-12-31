@@ -33,7 +33,10 @@ function CoverVideo({
   return (
     <video
       ref={ref}
-      className="w-full h-full object-cover"
+      // Landscape screens: fill, cropping the edges. Portrait screens: show the
+      // whole (landscape) video on the black backdrop instead of cropping most
+      // of it away.
+      className="w-full h-full object-cover portrait:object-contain"
       autoPlay
       muted
       playsInline
@@ -153,8 +156,11 @@ export default function Cover({
         }`}
         ref={toStart}
       >
+        {/* The padding is a larger hit area around the graphic. Phones: the
+            button spans the screen width (side padding would push graphic +
+            padding past the screen edge and off center). */}
         <button
-          className="m-auto flex cursor-pointer p-24"
+          className="m-auto flex cursor-pointer w-full py-24 md:w-auto md:p-24"
           onClick={onClickToStart}
           onMouseMove={() => setToStartHovered(true)}
           onMouseLeave={() => setToStartHovered(false)}

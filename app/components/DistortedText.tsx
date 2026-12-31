@@ -23,9 +23,11 @@ import {
   type ElementType,
   type ReactNode,
 } from "react";
-import { DistortFilter, distortFilterId } from "./DistortionDefs";
+import { DistortFilters, distortFilterId } from "./DistortionDefs";
 import {
   DISTORT_PRESETS,
+  phoneDistortConfig,
+  phoneFilterId,
   type DistortConfig,
   type DistortPreset,
 } from "~/lib/distortPresets";
@@ -85,14 +87,26 @@ export default function DistortedText<T extends ElementType = "span">({
       ? { ...source, seed: randomize ? hashSeed(rawId) : source.seed }
       : undefined;
 
-  // Our filter wins over any incoming style.filter — applying it is the point.
+  // The filter is applied by the [data-distort] rule in app.css, which picks
+  // the phone variant below md. An incoming style.filter is dropped: it would
+  // override that rule, and applying our filter is the point.
+  const hasPhone = !!phoneDistortConfig(source);
+  const { filter: _ignored, ...restStyle } = (style ?? {}) as CSSProperties;
   const mergedStyle: CSSProperties | undefined = filterId
-    ? { ...(style as CSSProperties), filter: `url(#${filterId})` }
+    ? ({
+        ...restStyle,
+        "--distort": `url(#${filterId})`,
+        "--distort-phone": `url(#${hasPhone ? phoneFilterId(filterId) : filterId})`,
+      } as CSSProperties)
     : (style as CSSProperties | undefined);
 
   return (
     <>
-      <Tag style={mergedStyle} {...rest}>
+      <Tag
+        style={mergedStyle}
+        data-distort={filterId ? "" : undefined}
+        {...rest}
+      >
         {children}
       </Tag>
       {inlineConfig && (
@@ -102,7 +116,7 @@ export default function DistortedText<T extends ElementType = "span">({
           style={{ position: "absolute", width: 0, height: 0 }}
         >
           <defs>
-            <DistortFilter id={localId} config={inlineConfig} />
+            <DistortFilters id={localId} config={inlineConfig} />
           </defs>
         </svg>
       )}

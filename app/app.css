@@ -162,6 +162,17 @@
 
 /* The gray sits on <html> only (the canvas, shown until the background image
    loads). A body background would paint over <Background>'s negative z-index. */
+/* Text distortion (<DistortedText>): the phone filter below md, the full one
+   from md up. Both ids are set per element as --distort-phone / --distort. */
+[data-distort] {
+  filter: var(--distort-phone);
+}
+@media (width >= 48rem) {
+  [data-distort] {
+    filter: var(--distort);
+  }
+}
+
 html {
   @apply bg-fangchunjia-gray;
   /* In-page anchors and focus scrolling land below the fixed header. */

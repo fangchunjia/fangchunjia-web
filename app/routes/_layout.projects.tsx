@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useMatches } from "react-router";
 import { useStore } from "@nanostores/react";
 import { useMotionValue } from "motion/react";
@@ -21,6 +21,10 @@ export default function ProjectsLayout() {
   // transform so it can track the cursor at 60fps without re-rendering.
   const titleX = useMotionValue(0);
   const titleY = useMotionValue(0);
+  // Whether titleX/titleY hold a pointer position yet. They don't when the
+  // detail page is opened directly (a link, a reload), so the title starts at
+  // the project panel's corner instead (see ProjectTitle).
+  const [hasPointerPosition, setHasPointerPosition] = useState(false);
 
   // This layout owns the on-screen project display for the whole projects
   // section; reset to neutral when the section unmounts (leaving to Home/About).
@@ -40,6 +44,7 @@ export default function ProjectsLayout() {
       if (!$activeProject.get()) {
         titleX.set(e.clientX + CURSOR_OFFSET.x);
         titleY.set(e.clientY + CURSOR_OFFSET.y);
+        setHasPointerPosition(true);
       }
     };
     window.addEventListener("mousemove", onMove);
@@ -58,8 +63,7 @@ export default function ProjectsLayout() {
         <ProjectTitle
           project={onScreenProject}
           reveal={isDetailPage}
-          x={titleX}
-          y={titleY}
+          position={hasPointerPosition ? { x: titleX, y: titleY } : "panel"}
         />
       )}
       <Outlet />
