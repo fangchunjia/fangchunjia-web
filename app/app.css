@@ -66,6 +66,9 @@
   --color-fangchunjia-gray: #e7e7e7;
   --color-fangchunjia-gray-dark: #c4c4c4;
   --color-fangchunjia-black: #000000;
+  /* Page canvas: shows when the page is pulled past its ends (overscroll) and
+     until the background image loads, so it sits close to the image's tone. */
+  --color-canvas: #a9a9a9;
   /* Semantic stacking scale (bottom → top). Owns the whole site's z-order so
      components reference a layer name, not a magic number. */
   --z-index-background: -1; /* site-wide background image (<Background>) */
@@ -74,6 +77,7 @@
   --z-index-flirt: 20; /* decorative Flirt graphic (over content, under chrome) */
   --z-index-overlay: 30; /* detail back-overlay backdrop */
   --z-index-overlay-content: 40; /* detail scroll panel + Back label */
+  --z-index-safe-top: 45; /* background strip over the notch (<Background>) */
   --z-index-chrome: 50; /* header, quote, purikura, progress, floating title */
   --z-index-cover: 60; /* cover hides everything */
   /* Shell geometry. Phone values here; desktop values in the media query below.
@@ -194,10 +198,10 @@
   }
 }
 
-/* The gray sits on <html> only (the canvas, shown until the background image
-   loads). A body background would paint over <Background>'s negative z-index. */
+/* The canvas colour sits on <html> only. A body background would paint over
+   <Background>'s negative z-index. */
 html {
-  @apply bg-fangchunjia-gray;
+  @apply bg-canvas;
   /* In-page anchors and focus scrolling land below the fixed header. */
   scroll-padding-top: var(--spacing-header);
 }

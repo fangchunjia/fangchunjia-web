@@ -16,23 +16,42 @@ const srcSet = (ext: string) =>
 // tall/portrait viewports at the height times the aspect ratio.
 const sizes = `max(100vw, ${ASPECT * 100}lvh)`;
 
+// The image, pinned to the top-left of the screen. Both layers below render it
+// the same way, so they line up pixel for pixel (and share one download).
+function BackgroundPicture() {
+  return (
+    <picture>
+      <source type="image/avif" srcSet={srcSet("avif")} sizes={sizes} />
+      <img
+        src="/background/background-1920.jpg"
+        srcSet={srcSet("jpg")}
+        sizes={sizes}
+        alt=""
+        decoding="async"
+        className="h-lvh w-full object-cover object-top will-change-transform"
+      />
+    </picture>
+  );
+}
+
 export default function Background() {
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-(--z-index-background) overflow-hidden"
-    >
-      <picture>
-        <source type="image/avif" srcSet={srcSet("avif")} sizes={sizes} />
-        <img
-          src="/background/background-1920.jpg"
-          srcSet={srcSet("jpg")}
-          sizes={sizes}
-          alt=""
-          decoding="async"
-          className="h-lvh w-full object-cover object-top will-change-transform"
-        />
-      </picture>
-    </div>
+    <>
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-(--z-index-background) overflow-hidden"
+      >
+        <BackgroundPicture />
+      </div>
+      {/* The same image clipped to the top safe area (the notch strip), above
+          page content, so content scrolling up disappears behind it like under
+          an iOS status bar. 0 high on screens without one. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 top-0 h-safe-top z-(--z-index-safe-top) overflow-hidden"
+      >
+        <BackgroundPicture />
+      </div>
+    </>
   );
 }
