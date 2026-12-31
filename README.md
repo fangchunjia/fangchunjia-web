@@ -13,6 +13,18 @@ Before committing, `npm run typecheck` and `npm run build` should pass. A pre-co
 
 ## Deploy
 
+Cloudflare Workers Builds deploys on push. Its settings (Worker → Settings → Build), as the [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) and [Previews](https://developers.cloudflare.com/workers/previews/get-started/) guides set them up:
+
+| Setting         | Value                  |
+| --------------- | ---------------------- |
+| Build command   | `npm run build`        |
+| Deploy command  | `npx wrangler deploy`  |
+| Preview command | `npx wrangler preview` |
+
+Non-production branches get a Preview (a public URL unless Cloudflare Access is set up), configured by the `previews` block in `wrangler.jsonc`. `SENTRY_AUTH_TOKEN` is a build variable; without it the build skips the Sentry source map upload.
+
+To deploy from your machine instead:
+
 ```sh
 npm run deploy
 ```

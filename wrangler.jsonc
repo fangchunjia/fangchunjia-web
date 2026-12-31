@@ -17,6 +17,10 @@
   // themselves are requested in vite.config.ts.
   "upload_source_maps": false,
   "compatibility_flags": ["nodejs_compat"],
+  // Workers Previews (`wrangler preview`, the default command for non-production
+  // branch builds in Workers Builds). Empty: the Worker has no vars or bindings,
+  // and observability and compatibility settings come from the top level.
+  "previews": {},
   /**
    * Smart Placement
    * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
