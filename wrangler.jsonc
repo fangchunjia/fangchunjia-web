@@ -7,13 +7,15 @@
   "name": "fangchunjia-web",
   "compatibility_date": "2026-06-03",
   "main": "./workers/app.ts",
-  "vars": {
-    "VALUE_FROM_CLOUDFLARE": "Hello from Cloudflare",
-  },
   "observability": {
     "enabled": true,
   },
-  "upload_source_maps": true,
+  // Off: Sentry uploads the Worker source maps and then deletes them
+  // (sentryOnBuildEnd), so there is nothing left for Cloudflare to upload.
+  // Readable stack traces live in Sentry. Explicitly false, because the
+  // Cloudflare Vite plugin turns it on whenever it is unset. The maps
+  // themselves are requested in vite.config.ts.
+  "upload_source_maps": false,
   "compatibility_flags": ["nodejs_compat"],
   /**
    * Smart Placement

@@ -82,6 +82,9 @@
   --spacing-brand: 12.5rem; /* <Branding> width, so where the nav starts */
   --spacing-nav-inset: 0.5rem; /* left inset of the first nav graphic ("projects") */
   --spacing-gutter: 1rem; /* minimum distance between content and the screen edge */
+  /* Screen height below the fixed header (small viewport, so it doesn't jump
+     as phone browser bars show and hide). Utilities: h-below-header… */
+  --spacing-below-header: calc(100svh - var(--spacing-header));
   /* Left edge of page content: the gutter on phones, the start of "projects" in
      the nav on desktop. */
   --spacing-content-start: var(--spacing-gutter);
@@ -160,12 +163,10 @@
   }
 }
 
-/* The gray sits on <html> only (the canvas, shown until the background image
-   loads). A body background would paint over <Background>'s negative z-index. */
-/* Text distortion (<DistortedText>): the phone filter below md, the full one
-   from md up. Both ids are set per element as --distort-phone / --distort. */
+/* Text distortion (<DistortedText>): the mobile filter below md, the full one
+   from md up. Both ids are set per element as --distort-mobile / --distort. */
 [data-distort] {
-  filter: var(--distort-phone);
+  filter: var(--distort-mobile);
 }
 @media (width >= 48rem) {
   [data-distort] {
@@ -173,6 +174,8 @@
   }
 }
 
+/* The gray sits on <html> only (the canvas, shown until the background image
+   loads). A body background would paint over <Background>'s negative z-index. */
 html {
   @apply bg-fangchunjia-gray;
   /* In-page anchors and focus scrolling land below the fixed header. */

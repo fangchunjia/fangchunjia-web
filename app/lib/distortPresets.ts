@@ -1,7 +1,7 @@
-// Single source of truth for the SVG text-distortion look. Both normal React
-// text (via <DistortedText>) and Portable Text (via distortComponents()) draw
-// their warp settings from here, and <DistortionDefs> renders one shared
-// <filter> per named preset. Tune the whole site by editing this file.
+// Single source of truth for the SVG text-distortion look: settings only.
+// Normal React text (via <DistortedText>) and Portable Text (via
+// distortComponents()) pick a named preset from here, and <DistortedText>
+// renders it. Tune the whole site by editing this file.
 //
 // The effect is a static feTurbulence -> feDisplacementMap chain (the same
 // technique skyh1.net uses): turbulence generates a noise texture, and the
@@ -30,10 +30,10 @@ export type DistortConfig = {
   /** Displacement strength in px. Amplitude of the warp — not its shape. */
   scale?: number;
   /**
-   * Displacement strength in px below md (phones), where the same warp is
-   * large relative to the text. Omit to use `scale` everywhere.
+   * Displacement strength in px below md (the mobile layout), where the same
+   * warp is large relative to the text. Omit to use `scale` everywhere.
    */
-  phoneScale?: number;
+  mobileScale?: number;
   /** Optional pre-blur (feGaussianBlur stdDeviation). 0 = crisp. */
   blur?: number;
   /** Noise character. fractalNoise = smoother; turbulence = more creased. */
@@ -72,19 +72,19 @@ export const DISTORT_PRESETS = {
     baseFrequency: [0.002, 0.0008],
     numOctaves: 1,
     scale: 35,
-    phoneScale: 15,
+    mobileScale: 15,
     yChannelSelector: "G",
   },
 } satisfies Record<string, DistortConfig>;
 
 export type DistortPreset = keyof typeof DISTORT_PRESETS;
 
-// Every setting filled in, except `phoneScale`, which stays optional (absent
+// Every setting filled in, except `mobileScale`, which stays optional (absent
 // means "same as scale").
 export type ResolvedDistortConfig = Required<
-  Omit<DistortConfig, "phoneScale">
+  Omit<DistortConfig, "mobileScale">
 > &
-  Pick<DistortConfig, "phoneScale">;
+  Pick<DistortConfig, "mobileScale">;
 
 // Merge a preset (or raw config) onto the defaults into a fully-resolved config.
 export function resolveDistortConfig(
@@ -92,19 +92,3 @@ export function resolveDistortConfig(
 ): ResolvedDistortConfig {
   return { ...DISTORT_DEFAULTS, ...config };
 }
-
-// The config for the phone filter, or null when phones use the same filter.
-// SVG filter attributes can't follow a media query, so a preset with a
-// `phoneScale` renders a second <filter> and CSS picks one (see [data-distort]
-// in app.css).
-export function phoneDistortConfig(
-  config?: DistortConfig,
-): DistortConfig | null {
-  const c = resolveDistortConfig(config);
-  return c.phoneScale === undefined || c.phoneScale === c.scale
-    ? null
-    : { ...config, scale: c.phoneScale };
-}
-
-/** Id of the phone variant of a filter. */
-export const phoneFilterId = (id: string) => `${id}-phone`;

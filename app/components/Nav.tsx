@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useEffect, useRef, type ComponentType } from "react";
+import { type ComponentType } from "react";
 import { NavLink, useLocation } from "react-router";
 import HomeGraphic from "~/assets/graphics/home.svg?react";
 import AboutGraphic from "~/assets/graphics/about.svg?react";
@@ -52,7 +52,7 @@ function useActiveIndex() {
 // Where the Back link goes, or null when there is none: shown on a child of any
 // non-root nav item (e.g. "/projects/foo" goes back to "/projects"), but not on
 // the nav item roots themselves.
-export function useBackPath(): string | null {
+function useBackPath(): string | null {
   const location = useLocation();
   const isChild = navItems.some(
     (e) => e.to !== "/" && location.pathname.startsWith(`${e.to}/`),
@@ -92,21 +92,27 @@ function NavItem({ item, distance }: { item: NavItem; distance: number }) {
   );
 }
 
-// Desktop nav: the three graphics in a row, plus Back on child pages. Hidden on
-// phones, where <MobileNav> takes over.
-export default function Nav() {
+// The three nav graphics, blurred by their distance from the current page.
+// The surrounding <nav> (row or column) belongs to each layout.
+function NavItems() {
   const activeIndex = useActiveIndex();
+  return navItems.map((item, index) => (
+    <NavItem
+      key={item.to}
+      item={item}
+      distance={Math.abs(activeIndex - index)}
+    />
+  ));
+}
+
+// Desktop nav: the three graphics in a row, plus Back on child pages. Hidden in
+// the mobile layout, where <MobileNav> takes over.
+export default function Nav() {
   const backPath = useBackPath();
 
   return (
     <nav aria-label="Primary" className="hidden md:flex w-96 relative">
-      {navItems.map((item, index) => (
-        <NavItem
-          key={item.to}
-          item={item}
-          distance={Math.abs(activeIndex - index)}
-        />
-      ))}
+      <NavItems />
       {backPath && (
         <div className="absolute top-0 left-[224px] text-sm">
           <Back to={backPath} />
@@ -116,21 +122,11 @@ export default function Nav() {
   );
 }
 
-// Phone nav: a "Menu" button that opens the same three graphics in a native
+// Mobile nav: a "Menu" button that opens the same three graphics in a native
 // popover (top layer, closes on outside tap and Esc, sets aria-expanded on
 // the button). Back stays next to the button. Hidden from `md` up.
 export function MobileNav() {
-  const activeIndex = useActiveIndex();
   const backPath = useBackPath();
-  const location = useLocation();
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  // Close the menu once a link in it has navigated.
-  useEffect(() => {
-    if (menuRef.current?.matches(":popover-open")) {
-      menuRef.current.hidePopover();
-    }
-  }, [location.pathname]);
 
   return (
     <div className="md:hidden ml-auto flex items-start gap-2 pr-gutter text-sm font-medium text-accent">
@@ -139,21 +135,19 @@ export function MobileNav() {
         Menu
       </button>
       <div
-        ref={menuRef}
         id="mobile-nav"
         popover="auto"
+        // Close on any link tap, including the current page's (no navigation
+        // happens then, so closing on a path change would leave it open).
+        onClick={(e) => {
+          if ((e.target as Element).closest("a")) e.currentTarget.hidePopover();
+        }}
         // Reset the UA popover box (centered, bordered) to a full-width panel
         // under the header.
         className="fixed inset-x-0 top-header bottom-auto m-0 w-full max-w-none h-auto border-0 p-0 pb-4 bg-fangchunjia-gray text-accent"
       >
         <nav aria-label="Primary" className="flex flex-col pl-gutter">
-          {navItems.map((item, index) => (
-            <NavItem
-              key={item.to}
-              item={item}
-              distance={Math.abs(activeIndex - index)}
-            />
-          ))}
+          <NavItems />
         </nav>
       </div>
     </div>

@@ -1,5 +1,8 @@
 import { createClient } from "@sanity/client";
-import { createImageUrlBuilder } from "@sanity/image-url";
+import {
+  createImageUrlBuilder,
+  type SanityImageSource,
+} from "@sanity/image-url";
 
 export const client = createClient({
   projectId: "bhisrdlp",
@@ -9,7 +12,7 @@ export const client = createClient({
 });
 
 const builder = createImageUrlBuilder(client);
-export const urlFor = (source: any) => builder.image(source);
+export const urlFor = (source: SanityImageSource) => builder.image(source);
 
 // Cover image source ref, optimized for on-screen display. Used by both the
 // eager warm-up (preload) and the render so the URLs always match.
@@ -19,7 +22,7 @@ export const coverImageUrl = (ref: string) =>
 // 1200x630 JPEG for social cards (og:image). JPEG is requested explicitly
 // because link-preview crawlers vary in format support. Cropped from the top,
 // which keeps the face in a portrait photo.
-export const ogImageUrl = (source: any) =>
+export const ogImageUrl = (source: SanityImageSource) =>
   urlFor(source)
     .width(1200)
     .height(630)

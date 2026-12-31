@@ -92,7 +92,9 @@ export default function ProjectDetail() {
       {/* In the page flow like every other page: the shell places it, the root
           Lenis scrolls it, and it passes under the header. It sits above the
           desktop backdrop link (z-overlay-content over z-overlay), so only the
-          space around it goes back. Inline-size container for the cover cap. */}
+          space around it goes back. Inline-size container for the cover cap. The
+          top padding holds the floating project title (<ProjectTitle> at the
+          panel corner), so keep it at least the title's height (24px). */}
       <article className="relative z-overlay-content pt-8 pr-gutter [container-type:inline-size]">
         {/* Server-rendered document heading. Visually hidden — the project
               title is shown via the floating overlay in the projects layout —
@@ -104,7 +106,7 @@ export default function ProjectDetail() {
               width, like the grid items below. From md up: at most half the
               page width and half the screen height below the header. */}
           <div
-            className="w-full md:w-auto md:max-h-[calc((100svh-var(--spacing-header))/2)] md:max-w-[50cqw] m-auto"
+            className="w-full md:w-auto md:max-h-[calc(var(--spacing-below-header)/2)] md:max-w-[50cqw] m-auto"
             style={{
               aspectRatio: getMediaAspectRatio(project.cover.media),
             }}

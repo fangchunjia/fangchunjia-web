@@ -12,7 +12,6 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import Background from "./components/Background";
 import Cover from "./components/Cover";
-import DistortionDefs from "./components/DistortionDefs";
 
 // Session cookie (no expiry) marking the intro as seen. A cookie rather than
 // sessionStorage so the server can leave Cover out of the HTML; otherwise it
@@ -65,7 +64,6 @@ export default function App({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <DistortionDefs />
       {isCoverUp && <Cover onComplete={onCoverComplete} />}
       {/* Keep the page under the cover out of reach of focus and clicks. */}
       <div className="contents" inert={isCoverUp}>

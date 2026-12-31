@@ -13,15 +13,13 @@ From exploratory testing on 2026-10-31. Unverified, based on a partial read of t
 - **`$activeProject` and `$hoveredProject` are cleared** when leaving the projects section: `app/routes/_layout.projects.tsx` resets both to `null` when it unmounts, so Flirt does not stay activated on Home or About.
 - **`useCdn: true` on the Sanity client is deliberate**, as of 2026-12-31. **Why:** the CDN is faster and the content changes rarely. **Accepted trade-off:** edits can take a while to appear, and there is no draft preview or Visual Editing.
 - **The privacy page has a real contact email**, as of 2026-12-31. Update `app/routes/_layout.privacy.tsx` whenever a cookie, browser storage or third-party service is added.
+- **The mobile media grid stacks items in their Sanity array order**, as of 2026-12-31, with no sorting by `gridRowStart`. Today that matches the desktop reading order on every page. **Accepted trade-off:** if an editor reorders rows in Sanity without reordering the array, mobile and desktop show items in different orders.
+- **Only the project text (`wavy`) is toned down on mobile**, as of 2026-12-31. The About body (`strong`) keeps the same strength on all screens.
 - **ABC Otto is not purchased yet**, as of 2026-12-31, because the font is not decided. The site serves the `-Trial.otf` files from `public/fonts` until then. Buy a license or switch fonts before launch.
 
 ## Design smells
 
-- The layout's mousemove handler reads `$hoveredEl` (a live DOM node) from a store. Components are coupled to each other's timing and DOM structure.
-- The `grid[_type == "mediaGridBlock"] {…}` projection is duplicated in `app/lib/queries.ts` (lines ~59 and ~105).
-- `urlFor(source: any)` in `app/lib/sanity.ts` is loosely typed.
-- `wrangler.jsonc` still has the template var `VALUE_FROM_CLOUDFLARE`.
-- `README.md` is still the stock React Router template.
+- The `grid[_type == "mediaGridBlock"] {…}` projection is duplicated in `app/lib/queries.ts` (lines ~59 and ~105). Kept as is for now, as of 2026-12-31: Home may diverge from the project page.
 - `.claude/skills` and `.agents/skills` are two trees joined by symlinks: the entries in `.claude/skills` link into `.agents/skills`.
 
 ## Decisions (observability)
@@ -39,13 +37,10 @@ From exploratory testing on 2026-10-31. Unverified, based on a partial read of t
 - Keep serving the intro as `highest.mp4` (10.9 MB), as of 2026-11-29. **Why:** simplicity and cost.
   - **Accepted trade-off:** every device downloads the largest MP4 on each showing (subject to browser caching), so slow networks may see slow or stalled playback. The 8s fallback still reveals the button.
   - **Alternatives set aside:** a 720p copy (extra file and upload), a 720p static rendition through the Sanity plugin or Mux API (can't be combined with `highest`; specific resolutions carry an extra [Mux processing fee](https://www.mux.com/docs/guides/enable-static-mp4-renditions)), self-hosting in `public/` (manual compression, redeploy to replace), and adaptive streaming (heavier player, startup and reveal timing would need retesting).
+- Portrait screens show the whole intro video (`object-contain`) instead of cropping it, as of 2026-12-31.
 - Reduced motion: the intro is removed after hydration, and `motion-reduce:hidden` hides it before then. The video may still download for these visitors; skipping `media` on `<source>` avoids extra complexity and browser testing.
 
 ## Decisions (fonts)
 
 - Keep the full Chinese font files (FZShengSKSJW, about 5.4 MB per weight), as of 2026-11-29. **Why:** there will be more Chinese text going forward, so the fonts are not trimmed to the characters in use today.
   - **Accepted trade-off:** a page with any Chinese text downloads the whole file for that weight. The project list does, and had a simulated mobile LCP of about 45s in Lighthouse (cause not proven).
-
-## Deferred
-
-- Mobile fixes, including how `object-cover` crops the intro video on portrait phones.
