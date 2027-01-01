@@ -43,11 +43,12 @@ function MediaWrapper({
 
 export default function MediaGrid({
   grid,
-  cellClassName,
+  hitArea = false,
 }: {
   grid?: RenderableGridBlock[] | null;
-  /** Added to every cell, e.g. `hit-area` on the project page. */
-  cellClassName?: string;
+  /** Give every cell a `hit-area`, for a page whose content lets clicks
+   *  through to a backdrop (the project page). */
+  hitArea?: boolean;
 }) {
   return (
     // Phones (below md): one item per row, full width, in the array order from
@@ -59,7 +60,7 @@ export default function MediaGrid({
           <MediaWrapper
             mediaGridBlock={m}
             key={m._key}
-            className={cellClassName}
+            className={hitArea ? "hit-area" : undefined}
           />
         ))}
     </div>

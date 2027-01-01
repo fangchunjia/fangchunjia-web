@@ -159,7 +159,7 @@ export default function ProjectDetail() {
         {project.grid?.length && (
           <section className="mt-8">
             <h2 className="sr-only">Gallery</h2>
-            <MediaGrid grid={project.grid} cellClassName="hit-area" />
+            <MediaGrid grid={project.grid} hitArea />
           </section>
         )}
       </article>

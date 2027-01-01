@@ -73,7 +73,7 @@
   --z-index-content: 10; /* page content: lists, articles */
   --z-index-flirt: 20; /* decorative Flirt graphic (over content, under chrome) */
   --z-index-backdrop: 30; /* detail backdrop: back link + tint (<Backdrop>) */
-  --z-index-overlay-content: 40; /* detail scroll panel + Back label */
+  --z-index-overlay-content: 40; /* project article + Back label, over <Backdrop> */
   --z-index-chrome: 50; /* header, quote, purikura, progress, floating title */
   --z-index-cover: 60; /* cover hides everything */
   /* Shell geometry. Phone values here; desktop values in the media query below.
@@ -160,18 +160,17 @@
 }
 
 /* The project page's backdrop (<Backdrop>): a 4px tile repeated over the
-   page behind, so it reads as a thin sheet, in the project's accent. The SVG
-   is a mask, so only its opacity counts (its colours are ignored): the accent
-   shows where the tile is opaque. Tune the pattern in the SVG itself;
-   mask-size keeps one SVG pixel per CSS pixel. On a ::before, so the mask
-   never affects the element's hit area. */
+   page behind, so it reads as a thin white sheet. The SVG is a mask, so only
+   its opacity counts: the fill colour below shows where the tile is opaque.
+   Tune the pattern in the SVG, the colour and strength here; mask-size keeps
+   one SVG pixel per CSS pixel. On a ::before, so the mask never affects the
+   element's hit area. */
 @utility backdrop-dots {
   &::before {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    /* background-color: var(--accent); */
     background-color: white;
     opacity: 0.8;
     mask-image: url("./assets/backdrop.svg");
