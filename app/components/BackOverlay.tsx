@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
+
+// How far (px) the pointer may move between press and release for it to
+// still count as a click on the backdrop, not a drag.
+const DRAG_TOLERANCE = 5;
 
 export default function BackOverlay() {
   const [hovered, setHovered] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const pressedAt = useRef<{ x: number; y: number } | null>(null);
 
   return (
     <>
@@ -13,8 +18,23 @@ export default function BackOverlay() {
       <Link
         aria-hidden="true"
         tabIndex={-1}
-        className="hidden md:block fixed inset-0 z-overlay"
+        className="hidden md:block fixed inset-0 z-overlay backdrop-dots"
         to={"/projects"}
+        onPointerDown={(e) => {
+          pressedAt.current = { x: e.clientX, y: e.clientY };
+        }}
+        onClick={(e) => {
+          // Going back only on a deliberate click: not the end of a drag, and
+          // not while text is selected (releasing a selection drag here).
+          const start = pressedAt.current;
+          pressedAt.current = null;
+          const dragged =
+            !start ||
+            Math.hypot(e.clientX - start.x, e.clientY - start.y) >
+              DRAG_TOLERANCE;
+          const selecting = !window.getSelection()?.isCollapsed;
+          if (dragged || selecting) e.preventDefault();
+        }}
         onMouseMove={(e) => {
           setHovered(true);
           setPosition({ x: e.clientX, y: e.clientY });

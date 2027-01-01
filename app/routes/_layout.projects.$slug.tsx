@@ -91,11 +91,13 @@ export default function ProjectDetail() {
       <BackOverlay />
       {/* In the page flow like every other page: the shell places it, the root
           Lenis scrolls it, and it passes under the header. It sits above the
-          desktop backdrop link (z-overlay-content over z-overlay), so only the
-          space around it goes back. Inline-size container for the cover cap. The
+          desktop backdrop link (z-overlay-content over z-overlay) but lets
+          clicks through from md up: only its content (`hit-area`: the cover,
+          the text blocks, the grid cells, each with a buffer) takes them, so
+          the empty space around and between them goes back. Inline-size container for the cover cap. The
           top padding holds the floating project title (<ProjectTitle> at the
           panel corner), so keep it at least the title's height (24px). */}
-      <article className="relative z-overlay-content pt-8 pr-gutter [container-type:inline-size]">
+      <article className="relative z-overlay-content md:pointer-events-none pt-8 pr-gutter [container-type:inline-size]">
         {/* Server-rendered document heading. Visually hidden — the project
               title is shown via the floating overlay in the projects layout —
               but present in SSR HTML for crawlers and assistive tech. */}
@@ -106,7 +108,7 @@ export default function ProjectDetail() {
               width, like the grid items below. From md up: at most half the
               page width and half the screen height below the header. */}
           <div
-            className="w-full md:w-auto md:max-h-[calc(var(--spacing-below-header)/2)] md:max-w-[50cqw] m-auto"
+            className="hit-area w-full md:w-auto md:max-h-[calc(var(--spacing-below-header)/2)] md:max-w-[50cqw] m-auto"
             style={{
               aspectRatio: getMediaAspectRatio(project.cover.media),
             }}
@@ -119,7 +121,9 @@ export default function ProjectDetail() {
           {/* Ratio-driven box bounded by both maxes: width fills, aspect-ratio
                   derives height, and max-height re-shrinks width when it binds. */}
           <div className="col-start-1 col-span-12 font-medium text-accent leading-4">
-            <div className="text-sm leading-5">
+            {/* w-fit: each text block takes clicks as one box, as wide as its
+                longest line, not the full row. */}
+            <div className="hit-area w-fit text-sm leading-5">
               <div>
                 <DistortedText as="span" preset="wavy">
                   {project.year}
@@ -142,7 +146,7 @@ export default function ProjectDetail() {
             </div>
 
             {project.description && (
-              <div className="mt-4 text-md leading-5">
+              <div className="hit-area w-fit mt-4 text-md leading-5">
                 <PortableText
                   value={project.description}
                   components={descriptionComponents}
@@ -155,7 +159,7 @@ export default function ProjectDetail() {
         {project.grid?.length && (
           <section className="mt-8">
             <h2 className="sr-only">Gallery</h2>
-            <MediaGrid grid={project.grid} />
+            <MediaGrid grid={project.grid} cellClassName="hit-area" />
           </section>
         )}
       </article>
