@@ -72,7 +72,7 @@
   --z-index-screen: 0; /* list-page background media (<Screen>) */
   --z-index-content: 10; /* page content: lists, articles */
   --z-index-flirt: 20; /* decorative Flirt graphic (over content, under chrome) */
-  --z-index-overlay: 30; /* detail back-overlay backdrop */
+  --z-index-backdrop: 30; /* detail backdrop: back link + tint (<Backdrop>) */
   --z-index-overlay-content: 40; /* detail scroll panel + Back label */
   --z-index-chrome: 50; /* header, quote, purikura, progress, floating title */
   --z-index-cover: 60; /* cover hides everything */
@@ -88,6 +88,10 @@
   /* Left edge of page content: the gutter on phones, the start of "projects" in
      the nav on desktop. */
   --spacing-content-start: var(--spacing-gutter);
+  /* How far past its edges a piece of content on the project page still takes
+     the click, so only clearly empty space goes back (see hit-area). More than
+     the grid's 1rem gap, so the gaps between cells never go back. */
+  --spacing-hit-buffer: 1.5rem;
   --cursor-default: url("/cursors/cursor-02.png"), default;
   --cursor-pointer: url("/cursors/cursor-01.png"), pointer;
 }
@@ -138,6 +142,43 @@
     grid-template-columns: subgrid;
   }
 }
+/* Content on the project page, whose article lets clicks through to the
+   back link behind it (<Backdrop>): takes its clicks back, plus a
+   hit-buffer margin around it. The margin is a ::before under the element's
+   own content (z-index -1 inside its own stacking context), so it never
+   covers the media or text it surrounds. */
+@utility hit-area {
+  pointer-events: auto;
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--spacing-hit-buffer));
+    z-index: -1;
+  }
+}
+
+/* The project page's backdrop (<Backdrop>): a 4px tile repeated over the
+   page behind, so it reads as a thin sheet, in the project's accent. The SVG
+   is a mask, so only its opacity counts (its colours are ignored): the accent
+   shows where the tile is opaque. Tune the pattern in the SVG itself;
+   mask-size keeps one SVG pixel per CSS pixel. On a ::before, so the mask
+   never affects the element's hit area. */
+@utility backdrop-dots {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    /* background-color: var(--accent); */
+    background-color: white;
+    opacity: 0.8;
+    mask-image: url("./assets/backdrop.svg");
+    mask-size: 4px 4px;
+  }
+}
+
 /* A utility (not a component class) so it takes variants, e.g. `md:shell-full`. */
 @utility shell-full {
   grid-column: full;

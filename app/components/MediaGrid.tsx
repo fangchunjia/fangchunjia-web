@@ -6,8 +6,10 @@ import MediaRenderer from "./MediaRenderer";
 
 function MediaWrapper({
   mediaGridBlock,
+  className = "",
 }: {
   mediaGridBlock: RenderableGridBlock;
+  className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // Only play a cell's video while it's near/in the viewport; MediaRenderer runs
@@ -19,7 +21,7 @@ function MediaWrapper({
       ref={ref}
       // The Sanity placement applies from `md` up only (as CSS variables, since
       // an inline grid-column would override the phone layout).
-      className="md:[grid-column:var(--grid-column)] md:[grid-row:var(--grid-row)]"
+      className={`md:[grid-column:var(--grid-column)] md:[grid-row:var(--grid-row)] ${className}`}
       style={
         {
           "--grid-column": `${mediaGridBlock.gridColumnStart} / span ${mediaGridBlock.gridColumnSpan}`,
@@ -41,8 +43,11 @@ function MediaWrapper({
 
 export default function MediaGrid({
   grid,
+  cellClassName,
 }: {
   grid?: RenderableGridBlock[] | null;
+  /** Added to every cell, e.g. `hit-area` on the project page. */
+  cellClassName?: string;
 }) {
   return (
     // Phones (below md): one item per row, full width, in the array order from
@@ -50,7 +55,13 @@ export default function MediaGrid({
     // placement set in Sanity.
     <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
       {grid &&
-        grid.map((m) => <MediaWrapper mediaGridBlock={m} key={m._key} />)}
+        grid.map((m) => (
+          <MediaWrapper
+            mediaGridBlock={m}
+            key={m._key}
+            className={cellClassName}
+          />
+        ))}
     </div>
   );
 }
