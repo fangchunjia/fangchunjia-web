@@ -13,7 +13,7 @@ import { $activeProject } from "~/stores/ui";
 import { useStore } from "@nanostores/react";
 import type { CoverMedia } from "~/types/project";
 import applyAccentColor from "~/utils/applyAccentColor";
-import BackOverlay from "~/components/BackOverlay";
+import Backdrop from "~/components/Backdrop";
 import MediaRenderer from "~/components/MediaRenderer";
 import { getMediaAspectRatio } from "~/utils/getMediaAspectRatio";
 
@@ -88,10 +88,10 @@ export default function ProjectDetail() {
 
   return (
     <>
-      <BackOverlay />
+      <Backdrop />
       {/* In the page flow like every other page: the shell places it, the root
           Lenis scrolls it, and it passes under the header. It sits above the
-          desktop backdrop link (z-overlay-content over z-overlay) but lets
+          desktop backdrop link (z-overlay-content over z-backdrop) but lets
           clicks through from md up: only its content (`hit-area`: the cover,
           the text blocks, the grid cells, each with a buffer) takes them, so
           the empty space around and between them goes back. Inline-size container for the cover cap. The

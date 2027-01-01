@@ -5,7 +5,10 @@ import { Link } from "react-router";
 // still count as a click on the backdrop, not a drag.
 const DRAG_TOLERANCE = 5;
 
-export default function BackOverlay() {
+// The project page's backdrop (desktop): a full-screen link back to the
+// projects list behind the article, tinted with the accent (backdrop-dots),
+// with a "Back" label that follows the cursor over it.
+export default function Backdrop() {
   const [hovered, setHovered] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const pressedAt = useRef<{ x: number; y: number } | null>(null);
@@ -18,7 +21,7 @@ export default function BackOverlay() {
       <Link
         aria-hidden="true"
         tabIndex={-1}
-        className="hidden md:block fixed inset-0 z-overlay backdrop-dots"
+        className="hidden md:block fixed inset-0 z-backdrop backdrop-dots"
         to={"/projects"}
         onPointerDown={(e) => {
           pressedAt.current = { x: e.clientX, y: e.clientY };

@@ -72,7 +72,7 @@
   --z-index-screen: 0; /* list-page background media (<Screen>) */
   --z-index-content: 10; /* page content: lists, articles */
   --z-index-flirt: 20; /* decorative Flirt graphic (over content, under chrome) */
-  --z-index-overlay: 30; /* detail back-overlay backdrop */
+  --z-index-backdrop: 30; /* detail backdrop: back link + tint (<Backdrop>) */
   --z-index-overlay-content: 40; /* detail scroll panel + Back label */
   --z-index-chrome: 50; /* header, quote, purikura, progress, floating title */
   --z-index-cover: 60; /* cover hides everything */
@@ -143,7 +143,7 @@
   }
 }
 /* Content on the project page, whose article lets clicks through to the
-   back link behind it (<BackOverlay>): takes its clicks back, plus a
+   back link behind it (<Backdrop>): takes its clicks back, plus a
    hit-buffer margin around it. The margin is a ::before under the element's
    own content (z-index -1 inside its own stacking context), so it never
    covers the media or text it surrounds. */
@@ -159,7 +159,7 @@
   }
 }
 
-/* The project page's backdrop (<BackOverlay>): a 4px tile repeated over the
+/* The project page's backdrop (<Backdrop>): a 4px tile repeated over the
    page behind, so it reads as a thin sheet, in the project's accent. The SVG
    is a mask, so only its opacity counts (its colours are ignored): the accent
    shows where the tile is opaque. Tune the pattern in the SVG itself;
