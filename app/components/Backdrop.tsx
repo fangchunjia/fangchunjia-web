@@ -8,7 +8,7 @@ const DRAG_TOLERANCE_PX = 5;
 type Point = { x: number; y: number };
 
 // The project page's backdrop (desktop): a full-screen link back to the
-// projects list behind the article, drawn as a dotted sheet (backdrop-dots),
+// projects list behind the article, drawn as a semi-transparent sheet (backdrop-sheet),
 // with a "Back" label that follows the cursor over it.
 export default function Backdrop() {
   const [hovered, setHovered] = useState(false);
@@ -24,7 +24,7 @@ export default function Backdrop() {
       <Link
         aria-hidden="true"
         tabIndex={-1}
-        className="hidden md:block fixed inset-0 z-backdrop backdrop-dots"
+        className="hidden md:block fixed inset-0 z-backdrop backdrop-sheet"
         to={"/projects"}
         draggable={false}
         onPointerDown={(e) => {
