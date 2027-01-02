@@ -159,22 +159,29 @@
   }
 }
 
-/* The project page's backdrop (<Backdrop>): a 4px tile repeated over the
-   page behind, so it reads as a thin white sheet. The SVG is a mask, so only
-   its opacity counts: the fill colour below shows where the tile is opaque.
-   Tune the pattern in the SVG, the colour and strength here; mask-size keeps
-   one SVG pixel per CSS pixel. On a ::before, so the mask never affects the
-   element's hit area. */
-@utility backdrop-dots {
+/* The project page's backdrop (<Backdrop>): a semi-transparent white sheet
+   over the page behind. On a ::before, so its look never affects the
+   element's hit area.
+
+   Plain or dotted is awaiting the client's decision (docs/open-questions.md).
+   The dotted version is kept below, off: a 4px tile repeated over the page.
+   The SVG is a mask, so only its opacity counts: the fill colour shows where
+   the tile is opaque. Tune the pattern in the SVG, the colour and strength
+   here; mask-size keeps one SVG pixel per CSS pixel. To switch back, swap the
+   plain background-color for the commented-out block. */
+@utility backdrop-sheet {
   &::before {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
+    background-color: rgb(255 255 255 / 0.5);
+    /* Dotted:
     background-color: white;
     opacity: 0.8;
     mask-image: url("./assets/backdrop.svg");
     mask-size: 4px 4px;
+    */
   }
 }
 

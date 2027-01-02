@@ -65,6 +65,7 @@ const descriptionComponents = distortComponents({
 export default function ProjectDetail() {
   const { project } = useLoaderData<typeof loader>();
   const activeProject = useStore($activeProject);
+  const coverAr = getMediaAspectRatio(project.cover.media);
 
   useEffect(() => {
     if (!activeProject) {
@@ -106,11 +107,17 @@ export default function ProjectDetail() {
           <h2 className="sr-only">Cover</h2>
           {/* Ratio-driven box; aspect-ratio derives the height. Phones: full
               width, like the grid items below. From md up: at most half the
-              page width and half the screen height below the header. */}
+              page width and half the screen height below the header. The md
+              width is explicit (as on Home) rather than `auto`, which would
+              take it from the player's content: 0, then 300px, then the
+              video's own width as it loads, so the cover grows in. With no
+              ratio the var is unset, the width falls back to `auto`, and the
+              maxes still bound it. */}
           <div
-            className="hit-area w-full md:w-auto md:max-h-[calc(var(--spacing-below-header)/2)] md:max-w-[50cqw] m-auto"
+            className="hit-area w-full md:w-[min(50cqw,var(--spacing-below-header)/2*var(--cover-ar))] md:max-h-[calc(var(--spacing-below-header)/2)] md:max-w-[50cqw] m-auto"
             style={{
-              aspectRatio: getMediaAspectRatio(project.cover.media),
+              aspectRatio: coverAr,
+              ["--cover-ar" as string]: coverAr,
             }}
           >
             <MediaRenderer media={project.cover.media} fit="contain" />

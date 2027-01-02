@@ -7,6 +7,8 @@ From exploratory testing on 2026-10-31. Unverified, based on a partial read of t
 1. Can the 1.1 MB (314 KB gzipped) `MediaRenderer` client chunk shrink? It is all Mux Player: hls.js for streaming (most of it), the media-chrome control UI (hidden on this site), Mux Data and Google Cast support. The lighter `<mux-video>` element (about 790 KB, mostly hls.js) would drop the UI, and it can turn off Cast, which Mux Player can't (see question 2). Kept as is for now.
 2. Mux Player loads Google's Cast scripts from `www.gstatic.com` in Chrome, sending visitors' IPs to Google. Mux Player 3.14.1 has no option to turn this off. `<mux-video>` accepts `disableremoteplayback`, but switching means handling the poster and blur-up placeholder by hand. Kept as is for now.
 
+3. Project-page backdrop: plain or dotted? Awaiting the client's decision, as of 2027-01-02. The site shows plain white at 50% opacity. The dotted version (`app/assets/backdrop.svg` as a mask over white at 0.8 opacity) is commented out in the `backdrop-sheet` utility in `app/app.css`. To switch, swap its `background-color` line for the commented-out block. If plain wins, delete that block and `backdrop.svg`.
+
 ## Answered
 
 - **Unknown URLs no longer log a server error.** `handleError` in `app/entry.server.tsx` skips 404s, which used to log `No route matches URL` with a stack trace in production. Other errors are logged as before.

@@ -51,6 +51,10 @@ export default function MediaRenderer({
         disableCookies
         disableTracking
         style={{
+          // mux-player is inline-block by default, which leaves a descender
+          // gap under it that grows the box past its aspect ratio once the
+          // player mounts (as Tailwind's preflight does for <img>).
+          display: "block",
           width: "100%",
           height: "100%",
           // Background-style playback: hide the whole control bar.
